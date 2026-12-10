@@ -27,6 +27,7 @@ window.CVSITEMAP = {
       { n:3, title:'Sắp xếp', pages:[ { slug:'binary-search', title:'Tìm kiếm nhị phân' } ] },
       { n:4, title:'Cấu trúc dữ liệu', pages:[
         { slug:'data-structures', title:'Cấu trúc dữ liệu (STL)' },
+        { slug:'vector-trac-nghiem', title:'Vector: 20 câu trắc nghiệm', href:'/data-structures/vector-trac-nghiem/' },
         { slug:'bst', title:'Cây tìm kiếm nhị phân' }
       ]},
       { n:5, title:'Tìm kiếm hoàn chỉnh', pages:[
