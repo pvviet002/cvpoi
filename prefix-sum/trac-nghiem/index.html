@@ -1,0 +1,1122 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trắc nghiệm tổng tiền tố</title>
+<style>
+/* Mặc áo giao diện 3 của bản giảng (sk-kham-pha, khuon_deck.html): nền kem, chữ navy, nhấn xanh – cam.
+   Mỗi màu một vai: cam = đang xét / câu hỏi, xanh = nội dung chốt, xanh lá = đúng, đỏ = sai. */
+:root{--nen:#F7F6F2;--chu:#16233B;--phu:#5B6780;--ke:#D5DCEA;--sot:#EEF1F7;
+  --lam:#1F5FBF;--lamnen:#C9DBF7;--lamnhat:#EAF0FA;--lamdai:#E8F0FD;
+  --cam:#B8530F;--camnen:#F8C99A;--camnhat:#FDEBD3;--camvien:#F2C38F;--camcham:#F2994A;
+  --luc:#14613B;--lucnen:#E3F4EA;--lucvien:#9BD3B1;--do:#B3261E;--donen:#FBE4E1;--dovien:#E8A39C;
+  --kem:#F7F6F2;--kemphu:#C5D0E6;--vong:#55678C;--mo:#8FA0C0}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--nen);color:var(--chu);font-family:"Be Vietnam Pro","Segoe UI",Roboto,Arial,sans-serif;
+  font-size:clamp(16px,1.25vw,22px);line-height:1.45}
+.hidden{display:none !important}
+p{margin:0}
+button{font-family:inherit;color:inherit}
+.ra,code{font-family:Consolas,"Cascadia Mono","Courier New",monospace}
+
+/* ---------- nút ---------- */
+.nut{font-weight:600;font-size:.82em;line-height:1;min-height:2.3em;padding:0 .9em;border-radius:9px;border:2px solid var(--ke);
+  background:#fff;color:var(--chu);cursor:pointer;white-space:nowrap}
+.nut:hover:not(:disabled){border-color:var(--lam)}
+.nut:focus-visible{outline:3px solid var(--camcham);outline-offset:2px}
+.nut:disabled{opacity:.4;cursor:default}
+.nut.cam{background:var(--camcham);border-color:var(--camcham);color:var(--chu)}
+.nut.cam:hover:not(:disabled){border-color:var(--cam)}
+.nut.dam{background:var(--chu);border-color:var(--chu);color:var(--kem)}
+.nut.nhe{border-color:transparent;background:none;color:var(--phu)}
+.nut.nhe:hover:not(:disabled){color:var(--chu);border-color:var(--ke)}
+
+/* ---------- màn tối: bìa và kết quả ---------- */
+.toi{min-height:100dvh;background:var(--chu);color:var(--kem);display:flex;align-items:center;justify-content:center;
+  padding:clamp(24px,5vw,72px) clamp(16px,6vw,96px)}
+.toi .khung{width:min(1280px,100%);display:flex;align-items:center;justify-content:space-between;gap:clamp(28px,5vw,72px);flex-wrap:wrap}
+.toi .trai{flex:1 1 520px;min-width:0}
+.toi .nhan{color:#F4A261;letter-spacing:3.5px}
+.toi h1{font-size:clamp(40px,4.6vw,66px);font-weight:800;line-height:1.08;margin:.25em 0 .35em;
+  background:linear-gradient(180deg,var(--kem) 35%,#F2C38F);-webkit-background-clip:text;background-clip:text;
+  -webkit-text-fill-color:transparent;filter:drop-shadow(0 2px 3px rgba(0,0,0,.45))}
+.toi .phu{font-size:1.1em;line-height:1.45;color:var(--kemphu);max-width:640px}
+.toi .phu+.phu{margin-top:.4em}
+.toi label{display:block;margin:1.4em 0 .4em;font-weight:700;color:var(--kem)}
+.toi input{width:min(520px,100%);font:inherit;font-size:1.05em;padding:.6em .8em;border-radius:10px;border:2px solid var(--vong);
+  background:#22324F;color:var(--kem)}
+.toi input::placeholder{color:var(--mo)}
+.toi input:focus{outline:3px solid var(--camcham);border-color:var(--camcham)}
+.loi{color:#FFB4AB;min-height:1.4em;margin-top:.3em;font-size:.9em}
+.toi .hang{display:flex;gap:12px;flex-wrap:wrap;margin-top:1em}
+.toi .nut{font-size:.9em}
+.toi .nut.vien{background:none;border-color:var(--vong);color:var(--kem)}
+.toi .nut.vien:hover{border-color:var(--kem)}
+.dsphan{display:flex;flex-direction:column;gap:15px;flex:0 1 420px;min-width:260px}
+.dsphan div{display:flex;align-items:center;gap:16px;font-size:1.05em;color:var(--mo)}
+.dsphan b{flex:0 0 auto;width:2.1em;height:2.1em;border:2.5px solid var(--vong);border-radius:50%;display:inline-flex;
+  align-items:center;justify-content:center;font-size:.9em}
+.dsphan .dang{color:var(--kem);font-weight:700}
+.dsphan .dang b{background:#F4A261;border-color:#F4A261;color:var(--chu)}
+.dsphan small{display:block;font-size:.78em;font-weight:400;color:var(--kemphu)}
+.toi .ghi{font-size:.85em;color:var(--kemphu);margin-top:.6em;max-width:680px}
+
+/* ---------- màn làm bài ---------- */
+#quiz{display:flex;flex-direction:column;height:100dvh}
+.nhan{font-size:.75em;font-weight:600;color:var(--cam);letter-spacing:2.5px;text-transform:uppercase;line-height:1.5}
+/* đầu màn làm bài: MỘT dòng, cỡ chữ cố định (không co theo nội dung), nhường chỗ cho câu hỏi */
+.dau{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:8px 16px;
+  padding:6px clamp(12px,3vw,48px);border-bottom:1px solid var(--ke);font-size:15px}
+.dau .tieu{display:flex;align-items:baseline;gap:14px;min-width:0;overflow:hidden;white-space:nowrap}
+.dau .nhan{font-size:13px;letter-spacing:2px}
+.dau h1{font-size:24px;line-height:1.25;margin:0;font-weight:700;color:var(--chu);
+  background:linear-gradient(180deg,var(--chu) 30%,var(--lam));-webkit-background-clip:text;background-clip:text;
+  -webkit-text-fill-color:transparent;overflow:hidden;text-overflow:ellipsis}
+.dau .phai{flex:0 0 auto;display:flex;align-items:center;gap:6px}
+.dau .nut{font-size:14px;min-height:34px}
+.icon{width:36px;min-height:34px;padding:0;display:inline-flex;align-items:center;justify-content:center}
+.icon svg,.nut svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.nut.dam{display:inline-flex;align-items:center;gap:6px}
+@media (max-width:640px){.dau .nhan{display:none}.dau h1{font-size:19px}.dem{display:none}}
+.chip{background:var(--camnhat);border:2px solid var(--camvien);border-radius:30px;padding:.15em .8em;font-size:.75em;
+  font-weight:700;color:#9E3F08;white-space:nowrap}
+.dem{font-size:14px;font-weight:600;color:var(--phu);white-space:nowrap;margin:0 6px}
+.dem b{color:var(--chu)}
+/* Vùng nội dung: cỡ chữ của .than do hàm vuaKhung() chọn (to nhất mà vẫn vừa khung), mọi kích thước bên trong tính theo em */
+#stage{flex:1;min-height:0;overflow:auto;padding:12px clamp(12px,3vw,48px)}
+.than{display:flex;flex-direction:column;gap:.7em;font-size:20px}
+.hang{display:flex;gap:.9em;align-items:stretch;flex-wrap:wrap}
+.ma{flex:1 1 auto;background:var(--chu);color:#E8EEF8;border-radius:12px;padding:.6em 1em;margin:0;
+  font-family:Consolas,"Cascadia Mono","Courier New",monospace;font-size:.86em;line-height:1.45;white-space:pre;overflow:auto}
+.hang .ma{flex:0 1 auto;max-width:100%}
+.chot{background:var(--lamdai);border-left:.35em solid var(--lam);border-radius:10px;padding:.5em 1em;line-height:1.4}
+.chot.hoi{background:var(--camnhat);border-left-color:var(--camcham);white-space:pre-line;flex:1 1 15em;align-self:flex-start}
+.hang.khongma .chot.hoi{flex:1 1 100%}   /* câu không mã: dải câu hỏi chiếm cả hàng */
+.chot.hoi .vao{display:inline-block;margin:.35em 0 .45em;background:#fff;border:2px solid var(--camvien);border-radius:10px;padding:.3em .9em .4em;min-width:8em}
+.chot.hoi .vao .nhom{display:block;margin-bottom:.1em}
+.chot.hoi .vao pre{margin:0;font-family:Consolas,"Cascadia Mono","Courier New",monospace;font-size:.92em;line-height:1.35;white-space:pre}
+.chot .nhom{font-size:.7em;font-weight:700;color:var(--phu);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:4px}
+/* đáp án: thẻ trắng, chữ cái trong vòng tròn xanh */
+.opts{display:grid;gap:.55em 1.1em;grid-template-columns:minmax(0,1fr)}
+@media (min-width:760px){.opts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.opt{display:flex;align-items:center;gap:.6em;text-align:left;background:#fff;border:2px solid var(--ke);border-radius:14px;
+  padding:.5em .8em;font-size:1em;line-height:1.35;cursor:pointer;transition:border-color .15s,transform .15s}
+.opt:hover:not(:disabled){border-color:var(--lam);transform:translateY(-1px)}
+.opt:focus-visible{outline:3px solid var(--camcham);outline-offset:2px}
+.opt:disabled{cursor:default}
+.opt .k{flex:0 0 auto;width:1.9em;height:1.9em;border-radius:50%;background:var(--lam);color:#fff;display:inline-flex;
+  align-items:center;justify-content:center;font-weight:700;font-size:.9em}
+.opt .t{flex:1;min-width:0}
+.opt .dau-kq{flex:0 0 auto;font-weight:800;font-size:1.1em}
+.opt.right{background:var(--lucnen);border-color:var(--lucvien)}
+.opt.right .k{background:var(--luc)} .opt.right .dau-kq{color:var(--luc)}
+.opt.wrong{background:var(--donen);border-color:var(--dovien)}
+.opt.wrong .k{background:var(--do)} .opt.wrong .dau-kq{color:var(--do)}
+.opt.mo{opacity:.55}
+/* kết luận + lời giải */
+.giai{display:flex;gap:.8em;align-items:stretch;flex-wrap:wrap;animation:hienra .35s ease-out}
+.ket{flex:0 0 auto;background:var(--lucnen);border:2px solid var(--lucvien);border-radius:12px;padding:.5em .8em;
+  font-weight:700;color:var(--luc);display:flex;align-items:center}
+.ket.sai{background:var(--donen);border-color:var(--dovien);color:var(--do)}
+.ket.bo{background:var(--camnhat);border-color:var(--camvien);color:var(--cam)}
+.giai .chot{flex:1 1 420px}
+@keyframes hienra{from{opacity:0}}
+@media (prefers-reduced-motion:reduce){.giai{animation:none}.opt{transition:none}}
+/* thanh dưới */
+.prog{height:4px;background:var(--ke)}
+.prog i{display:block;height:100%;width:0;background:var(--camcham);transition:width .25s}
+#chan{display:flex;align-items:center;gap:14px;padding:8px clamp(16px,3.5vw,56px);border-top:1px solid var(--ke);background:var(--nen)}
+#chan .tg{font-size:.72em;color:var(--phu);white-space:nowrap}
+@media (max-width:900px){#chan .tg{display:none}}
+#nav{flex:1;min-width:0;display:flex;gap:6px;padding:4px 2px;overflow-x:auto;justify-content:safe center;align-items:center}
+.socau{flex:0 0 auto;width:2em;height:2em;border-radius:50%;border:2px solid var(--ke);background:#fff;color:var(--phu);
+  font-size:.72em;font-weight:700;cursor:pointer;padding:0}
+.socau:hover{border-color:var(--lam)}
+.socau.cur{background:var(--camcham);border-color:var(--cam);color:var(--chu)}
+.socau.ok{background:var(--lucnen);border-color:var(--lucvien);color:var(--luc)}
+.socau.no{background:var(--donen);border-color:var(--dovien);color:var(--do)}
+.socau.cur.ok,.socau.cur.no{box-shadow:0 0 0 3px var(--camcham)}
+.socau.gap{margin-left:16px}
+
+/* ---------- cửa sổ nổi: lý thuyết, kết quả đã lưu ---------- */
+dialog{width:min(1000px,calc(100% - 24px));max-height:calc(100dvh - 32px);padding:0;border:2px solid var(--ke);border-radius:16px;
+  background:#fff;color:var(--chu);box-shadow:0 8px 30px rgba(22,35,59,.22)}
+dialog::backdrop{background:rgba(22,35,59,.55)}
+.dh{position:sticky;top:0;z-index:1;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;
+  padding:14px 24px;background:var(--lamnhat);border-bottom:2px solid var(--ke)}
+.dh h2{margin:0;font-size:1.25em}
+.db{padding:10px 24px 22px;font-size:.92em}
+.db p{margin:6px 0}
+.db h3{margin:18px 0 8px;font-size:.82em;font-weight:700;color:var(--cam);letter-spacing:2px;text-transform:uppercase}
+.db ul{margin:6px 0;padding-left:1.3em}
+.db li+li{margin-top:4px}
+.tw{overflow-x:auto;border-radius:10px;border:1px solid var(--ke)}
+.db table{border-collapse:collapse;width:100%;font-size:.92em}
+.db th{background:var(--chu);color:var(--kem);font-weight:700;padding:9px 12px;text-align:left;white-space:nowrap}
+.db td{padding:8px 12px;border-bottom:1px solid var(--ke);vertical-align:top;background:#fff}
+.db tr:nth-child(even) td{background:var(--sot)}
+.db td code{font-size:.92em;white-space:nowrap;color:var(--lam);font-weight:600}
+.warn{color:var(--do)}
+.small{font-size:.85em;color:var(--phu)}
+</style>
+</head>
+<body>
+
+<!-- Bìa: nhập họ tên -->
+<section id="start" class="toi">
+  <div class="khung">
+    <div class="trai">
+      <div class="nhan">Chuyên đề tổng tiền tố · C++14</div>
+      <h1>Trắc nghiệm tổng tiền tố</h1>
+      <p class="phu"><span class="tongCau">20</span> câu, mỗi lần một câu. Chọn đáp án là thấy ngay đúng sai và lời giải.</p>
+      <p class="phu" style="font-size:.9em">Mọi đoạn mã coi như đã có <span class="ra">#include &lt;bits/stdc++.h&gt;</span> và <span class="ra">using namespace std;</span></p>
+      <label for="nm">Họ và tên</label>
+      <input id="nm" type="text" maxlength="60" autocomplete="name" placeholder="Ví dụ: Nguyễn Văn An">
+      <p class="loi" id="nmErr"></p>
+      <div class="hang">
+        <button class="nut cam" id="go">Bắt đầu làm bài →</button>
+        <button class="nut vien" id="theory0">Lý thuyết</button>
+        <button class="nut vien" id="hist0">Kết quả đã lưu</button>
+      </div>
+    </div>
+    <div class="dsphan" id="biaPhan"><!-- dựng từ PART và Q --></div>
+  </div>
+</section>
+
+<!-- Làm bài -->
+<section id="quiz" class="hidden">
+  <header class="dau">
+    <div class="tieu">
+      <span class="nhan" id="nhan"></span>
+      <h1 id="tieude"></h1>
+    </div>
+    <div class="phai">
+      <span class="dem">Đã làm <b id="done">0</b>/<span class="tongCau">20</span> · Đúng <b id="right">0</b></span>
+      <button class="nut nhe icon" id="theory" title="Lý thuyết: bảng tóm tắt lệnh" aria-label="Lý thuyết"><svg viewBox="0 0 24 24"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/></svg></button>
+      <button class="nut nhe icon" id="fs" title="Toàn màn hình" aria-label="Toàn màn hình"><svg viewBox="0 0 24 24"><path d="M3 9V3h6M21 9V3h-6M3 15v6h6M21 15v6h-6"/></svg></button>
+      <button class="nut icon" id="reset" title="Làm lại (trộn mới)" aria-label="Làm lại"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button>
+      <button class="nut dam" id="submit"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg><span id="submitTxt">Nộp bài</span></button>
+    </div>
+  </header>
+  <main id="stage"></main>
+  <div class="prog"><i id="pg"></i></div>
+  <footer id="chan">
+    <button class="nut" id="prev">← Câu trước</button>
+    <span class="tg" id="tg"></span>
+    <nav id="nav" title="Phím: ← → chuyển câu, A B C D chọn đáp án"></nav>
+    <button class="nut cam" id="next">Câu sau →</button>
+  </footer>
+</section>
+
+<!-- Kết quả -->
+<section id="result" class="toi hidden">
+  <div class="khung">
+    <div class="trai">
+      <div class="nhan" id="rWho"></div>
+      <h1 id="rScore"></h1>
+      <p class="phu" id="rMsg"></p>
+      <p class="phu" id="rTime"></p>
+      <p class="ghi" id="rWrong"></p>
+      <p class="ghi" id="rSave"></p>
+      <div class="hang">
+        <button class="nut cam" id="rAgain">Làm lại (trộn mới)</button>
+        <button class="nut vien" id="rReview">Xem lại bài</button>
+        <button class="nut vien" id="rCsv">Tải kết quả (.csv)</button>
+        <button class="nut vien" id="rHist">Kết quả đã lưu</button>
+        <button class="nut vien" id="rChange">Đổi học sinh</button>
+      </div>
+    </div>
+    <div class="dsphan" id="rParts"></div>
+  </div>
+</section>
+
+<dialog id="dlg">
+    <div class="dh"><h2>Tóm tắt tổng tiền tố</h2><button class="nut dam" id="closeDlg">Đóng</button></div>
+    <div class="db">
+      <p>Dãy <code>a</code> lưu từ chỉ số 1 đến n. Ví dụ dùng trong bảng: <code>a = 2 5 -1 4</code>.</p>
+
+      <h3>1. Mảng tổng tiền tố</h3>
+      <div class="tw"><table>
+        <tr><th>Việc</th><th>Cách viết</th><th>Ví dụ</th></tr>
+        <tr><td>Định nghĩa</td><td><code>P[0] = 0</code>, <code>P[i] = P[i - 1] + a[i]</code></td><td><code>P = 0 2 7 6 10</code></td></tr>
+        <tr><td>Tổng đoạn [l, r]</td><td><code>P[r] - P[l - 1]</code></td><td>đoạn [2, 3]: <code>P[3] - P[1] = 6 - 2 = 4</code></td></tr>
+        <tr><td>Số vị trí có tính chất trong [l, r]</td><td>đặt <code>b[i]</code> bằng 1 hoặc 0, lấy tiền tố <code>C</code>, đáp án <code>C[r] - C[l - 1]</code></td><td>số chẵn trong [1, 4]: <code>C[4] - C[0] = 2</code></td></tr>
+        <tr><td>XOR của đoạn [l, r]</td><td><code>X[i] = X[i - 1] ^ a[i]</code>, đáp án <code>X[r] ^ X[l - 1]</code></td><td></td></tr>
+      </table></div>
+      <p>Dựng mảng mất n phép cộng, mỗi câu hỏi một phép trừ: cả bài O(n + q).</p>
+
+      <h3>2. Mảng hiệu</h3>
+      <div class="tw"><table>
+        <tr><th>Việc</th><th>Cách viết</th></tr>
+        <tr><td>Cộng x vào mọi phần tử của đoạn [l, r]</td><td><code>D[l] += x;</code> <code>D[r + 1] -= x;</code></td></tr>
+        <tr><td>Lấy dãy sau mọi thao tác</td><td>lấy tổng tiền tố của D một lần:<code>D[i] = D[i - 1] + D[i]</code>, rồi <code>a[i] + D[i]</code></td></tr>
+      </table></div>
+      <p>Ô <code>D[r + 1]</code> với r = n là ô n + 1, nên mảng hiệu dài ít nhất n + 2.</p>
+
+      <h3>3. Duyệt đầu phải r, dùng các tiền tố đã đi qua</h3>
+      <div class="tw"><table>
+        <tr><th>Bài toán</th><th>Ở mỗi r</th><th>Trước vòng lặp</th></tr>
+        <tr><td>Số đoạn có tổng bằng k</td><td><code>ans += cnt[P[r] - k];</code> rồi <code>cnt[P[r]]++;</code></td><td><code>cnt[0] = 1</code> (cho P[0])</td></tr>
+        <tr><td>Số đoạn có tổng chia hết cho k</td><td>đếm theo số dư <code>((P[r] % k) + k) % k</code></td><td>số dư 0 đã có một lần</td></tr>
+        <tr><td>Đoạn có tổng lớn nhất</td><td><code>ans = max(ans, P[r] - minP);</code> rồi <code>minP = min(minP, P[r]);</code></td><td><code>minP = 0</code>, <code>ans = P[1]</code></td></tr>
+      </table></div>
+      <p>Luôn lấy đáp án trước rồi mới đưa <code>P[r]</code> vào, để chỉ dùng các tiền tố đứng trước r.</p>
+
+      <h3>4. Bốn điều soát trước khi nộp</h3>
+      <ul>
+        <li><b>Chỉ số.</b> Công thức dùng đúng <code>l - 1</code> và <code>r</code> chưa? Thử một đoạn bắt đầu từ vị trí 1 và một đoạn chỉ có một phần tử.</li>
+        <li><b>Thứ tự.</b> Khi đếm hay giữ nhỏ nhất: lấy đáp án trước, đưa tiền tố hiện tại vào sau.</li>
+        <li><b>Ô P[0] và kích thước mảng.</b> Có <code>P[0] = 0</code> (hoặc <code>cnt[0] = 1</code>) chưa? Mảng khai báo theo giới hạn của đề, <span class="warn">khai báo toàn cục</span>; mảng hiệu dài n + 2.</li>
+        <li><b>Kiểu dữ liệu.</b> Kiểu <code>int</code> chỉ chứa tới 2 147 483 647. Tổng lớn nhất là n nhân giá trị lớn nhất; số đoạn có thể tới n(n + 1) / 2. Vượt thì dùng <code>long long</code>. Giá trị lớn nhất phải khởi tạo <span class="warn">không phải bằng 0</span> khi đáp án có thể âm.</li>
+      </ul>
+    </div>
+  </dialog>
+
+<dialog id="dlgHist">
+  <div class="dh"><h2>Kết quả đã lưu trên máy này</h2>
+    <span><button class="nut" id="hCsv">Tải .csv</button> <button class="nut" id="hClear">Xoá hết</button> <button class="nut dam" id="hClose">Đóng</button></span></div>
+  <div class="db"><p class="small" id="hNote"></p><div id="hBody"></div></div>
+</dialog>
+
+<script>
+/*DATA*/
+/* Ngân hàng câu hỏi: 10 câu lí thuyết (không mã) + 15 câu WA + 5 câu RE. */
+const Q = [
+// ---------- Phần 1: lí thuyết ----------
+{t:"lt",
+ q:"Dãy a = (3, -1, 4, 1, -5, 9), đánh số từ 1. Mảng tổng tiền tố P[0], P[1], …, P[6] là dãy nào?",
+ o:["3, 2, 6, 7, 2, 11, 11","0, 3, 2, 6, 7, 2, 11","0, 3, -1, 4, 1, -5, 9","0, 3, 4, 8, 9, 14, 23"], a:1,
+ e:"P[0] = 0 và P[i] = P[i - 1] + a[i]. Lần lượt: 0, 3, 3 - 1 = 2, 2 + 4 = 6, 6 + 1 = 7, 7 - 5 = 2, 2 + 9 = 11. Mảng có n + 1 = 7 ô vì có thêm ô P[0]."},
+
+{t:"lt",
+ q:"Một dãy 6 phần tử có mảng tổng tiền tố P[0..6] = (0, 4, 1, 6, 8, 3, 5). Tổng các phần tử từ vị trí 3 đến vị trí 5 bằng bao nhiêu?",
+ o:["P[5] - P[3] = -3","P[4] - P[2] = 7","P[5] - P[2] = 2","P[5] + P[2] = 4"], a:2,
+ e:"Tổng đoạn [l, r] là P[r] - P[l - 1]. Với l = 3, r = 5: P[5] - P[2] = 3 - 1 = 2. Lấy P[5] - P[3] là bỏ mất phần tử ở vị trí 3."},
+
+{t:"lt",
+ q:"Trong C++, -7 % 3 có giá trị bao nhiêu, và biểu thức nào luôn cho số dư của x khi chia cho 3 nằm trong đoạn [0, 2]?",
+ o:["-1; dùng ((x % 3) + 3) % 3","2; dùng x % 3 là đủ","-1; dùng (x % 3) + 3","1; dùng -(x % 3)"], a:0,
+ e:"Trong C++ số dư của số âm cũng âm: -7 % 3 = -1. Cộng thêm 3 rồi lấy dư lần nữa: ((-1) + 3) % 3 = 2. Chỉ cộng 3 thì sai với x không âm, ví dụ x = 4 cho 1 + 3 = 4."},
+
+{t:"lt",
+ q:"Dãy có n = 10^5 phần tử, có q = 10^5 câu hỏi tổng đoạn. Cách A: mỗi câu hỏi chạy một vòng lặp cộng từ l đến r. Cách B: dựng mảng tổng tiền tố rồi mỗi câu hỏi một phép trừ. Số phép tính nhiều nhất của hai cách khoảng bao nhiêu?",
+ o:["A: 2·10^5, B: 10^10","A: 10^10, B: 10^10","A: 10^5, B: 10^5","A: 10^10, B: 2·10^5"], a:3,
+ e:"Cách A: mỗi câu hỏi cộng tới n số, tổng cộng n·q = 10^10 phép tính, quá 1 giây. Cách B: n phép cộng để dựng mảng và q phép trừ, tổng cộng n + q = 2·10^5."},
+
+{t:"lt",
+ q:"Đề cho n ≤ 10^5 và |a[i]| ≤ 10^5. Mảng tổng tiền tố P nên khai báo kiểu gì?",
+ o:["int, vì tổng lớn nhất là 10^5 + 10^5 = 2·10^5","long long, vì tổng lớn nhất là 10^5 · 10^5 = 10^10","int, vì tổng lớn nhất là 10^5 · 10^4 = 10^9","long long, vì mỗi a[i] đã vượt kiểu int"], a:1,
+ e:"Giá trị lớn nhất của |P[i]| là n nhân giá trị lớn nhất của |a[i]|, ở đây là 10^5 · 10^5 = 10^10. Kiểu int chỉ chứa tới 2 147 483 647 (khoảng 2.1·10^9), nên phải dùng long long. Từng số a[i] thì vẫn vừa kiểu int."},
+
+{t:"lt",
+ q:"Dùng mảng hiệu D để cộng 3 vào mọi phần tử từ vị trí 2 đến vị trí 4 của một dãy 5 phần tử. Cần thay đổi những ô nào của D?",
+ o:["D[2], D[3], D[4] cùng tăng 3","D[2] tăng 3, D[4] giảm 3","D[2] tăng 3, D[5] giảm 3","D[1] tăng 3, D[4] giảm 3"], a:2,
+ e:"Cộng x vào đoạn [l, r] là D[l] tăng x và D[r + 1] giảm x. Với l = 2, r = 4: D[2] tăng 3, D[5] giảm 3. Khi lấy tổng tiền tố của D, phần tăng 3 bắt đầu ở vị trí 2 và bị triệt tiêu từ vị trí 5."},
+
+{t:"lt",
+ q:"Dãy ban đầu gồm 5 số 0. Sau các thao tác cộng trên đoạn, mảng hiệu là D[1..5] = (2, 0, 3, -2, 0). Dãy sau các thao tác là dãy nào?",
+ o:["2, 2, 5, 3, 3","2, 0, 3, -2, 0","2, 2, 3, 1, 1","2, 2, 5, 3, 0"], a:0,
+ e:"Dãy sau các thao tác là tổng tiền tố của D: 2, 2 + 0 = 2, 2 + 3 = 5, 5 - 2 = 3, 3 + 0 = 3. In thẳng D thì được 2, 0, 3, -2, 0, không phải dãy cần tìm."},
+
+{t:"lt",
+ q:"Dãy a = (1, 2, 3) có P[0..3] = (0, 1, 3, 6). Đếm số đoạn có tổng bằng k = 3 bằng cách đếm các cặp chỉ số j < r có P[r] - P[j] = 3. Có bao nhiêu cặp như vậy?",
+ o:["1 cặp: (j, r) = (2, 3)","3 cặp: (0, 2), (1, 2), (2, 3)","4 cặp: mỗi tiền tố một cặp","2 cặp: (j, r) = (0, 2) và (2, 3)"], a:3,
+ e:"P[2] - P[0] = 3 - 0 = 3 ứng với đoạn [1, 2]; P[3] - P[2] = 6 - 3 = 3 ứng với đoạn [3, 3]. Cặp (0, 2) dùng tới P[0], nên bảng đếm phải có sẵn giá trị 0 trước khi duyệt."},
+
+{t:"lt",
+ q:"Dãy a = (5, 3, 6, 2) có mảng XOR tiền tố X[0..4] = (0, 5, 6, 0, 2). XOR của các phần tử từ vị trí 2 đến vị trí 4 bằng bao nhiêu?",
+ o:["X[4] ^ X[2] = 4","X[4] - X[1] = -3","X[4] ^ X[1] = 7","X[4] + X[1] = 7"], a:2,
+ e:"XOR của đoạn [l, r] là X[r] ^ X[l - 1]. Với l = 2, r = 4: X[4] ^ X[1] = 2 ^ 5 = 7, đúng bằng 3 ^ 6 ^ 2. Với XOR, phép \"bỏ phần đầu\" cũng là XOR, không phải phép trừ hay phép cộng."},
+
+{t:"lt",
+ q:"Dãy b = (-2, 5, -6, 4, 3) có P[0..5] = (0, -2, 3, -3, 1, 4). Trong các đoạn kết thúc ở vị trí 5, đoạn có tổng lớn nhất có tổng bằng bao nhiêu?",
+ o:["4","7","3","1"], a:1,
+ e:"Đoạn kết thúc ở r có tổng P[r] - P[j] với j < r, lớn nhất khi P[j] nhỏ nhất. Nhỏ nhất của P[0..4] là -3 (ở j = 3), nên đáp án là 4 - (-3) = 7, ứng với đoạn [4, 5]: 4 + 3 = 7."},
+
+// ---------- Phần 2: vì sao bị WA ----------
+{t:"wa", code:String.raw`long long a[100005], sum, best;
+int n, k, i;
+int main()
+{
+    cin >> n >> k;
+    for (i = 1; i <= n; i++)
+        cin >> a[i];
+    sum = 0;
+    for (i = 0; i < k; i++)
+        sum = sum + a[i];
+    best = sum;
+    for (i = k; i < n; i++)
+    {
+        sum = sum + a[i] - a[i - k];
+        best = max(best, sum);
+    }
+    cout << best;
+}`,
+ q:"Đề: in tổng lớn nhất của k phần tử liên tiếp.\nVới input\n3 2\n-5 -3 -4\nchương trình in -5 thay vì -7. Vì sao WA?",
+ inp:"3 2\n-5 -3 -4\n", got:"-5",
+ o:["best gán bằng tổng đoạn đầu nên không còn chỗ cho đoạn nhỏ hơn; phải khởi tạo best = 0","Dãy đọc vào a[1..n] nhưng các vòng tính lại chạy từ a[0]","Phép trừ a[i - k] viết sai dấu; phải cộng a[i - k] rồi trừ a[i] để dời đoạn sang phải","Mảng a khai báo 100005 ô là thiếu vì vòng lặp có dùng tới ô a[n + 1]"], a:1,
+ e:"Đọc vào a[1], a[2], a[3] nhưng đoạn đầu cộng a[0] + a[1] = 0 - 5 = -5, và phần tử cuối a[3] không bao giờ được cộng. Đã đọc từ chỉ số 1 thì đoạn đầu là a[1..k] và vòng dời đoạn chạy i từ k + 1 đến n."},
+
+{t:"wa", code:String.raw`long long P[100005], x;
+int n, q, i, l, r;
+int main()
+{
+    cin >> n >> q;
+    for (i = 1; i <= n; i++)
+    {
+        cin >> x;
+        P[i] = P[i - 1] + x;
+    }
+    for (i = 1; i <= q; i++)
+    {
+        cin >> l >> r;
+        int ans = P[r] - P[l - 1];
+        cout << ans << "\n";
+    }
+}`,
+ q:"Đề: |a[i]| ≤ 10^9, trả lời q câu hỏi tổng đoạn.\nVới input\n3 1\n1000000000 1000000000 1000000000\n1 3\nchương trình in -1294967296 thay vì 3000000000. Vì sao WA?",
+ inp:"3 1\n1000000000 1000000000 1000000000\n1 3\n", got:"-1294967296",
+ o:["Biến x kiểu long long đọc số 10^9 bị sai, phải đọc bằng biến kiểu int","Công thức lệch một vị trí: tổng đoạn [l, r] phải là P[r] - P[l]","Biến i dùng cho cả hai vòng lặp nên vòng thứ hai chạy sai số lượt","Hiệu P[r] - P[l - 1] gán vào biến ans kiểu int nên bị tràn"], a:3,
+ e:"P[3] - P[0] = 3·10^9 vượt 2 147 483 647. Gán vào biến int thì giá trị bị cắt thành -1294967296. Mảng P và biến chứa đáp án đều phải là long long."},
+
+{t:"wa", code:String.raw`long long P[100005];
+int n, i, x, y;
+int main()
+{
+    cin >> n;
+    for (i = 1; i <= n; i++)
+    {
+        cin >> x >> y;
+        P[i] = P[i - 1] + x * y;
+    }
+    cout << P[n];
+}`,
+ q:"Đề: n mảnh vườn hình chữ nhật, mảnh thứ i có hai cạnh x, y ≤ 10^5; in tổng diện tích.\nVới input\n1\n100000 100000\nchương trình in 1410065408 thay vì 10000000000. Vì sao WA?",
+ inp:"1\n100000 100000\n", got:"1410065408",
+ o:["x, y kiểu int nên tích x * y bị tràn trước khi cộng vào P[i]","Mảng P kiểu long long không cộng được với số kiểu int; phải khai báo P kiểu int","Mảng P chỉ có 100005 ô nên không chứa nổi giá trị 10^10","Lệnh cout không in được số có 11 chữ số; phải tách ra in hai phần"], a:0,
+ e:"Hai số int nhân nhau cho kết quả kiểu int: 10^5 · 10^5 = 10^10 đã tràn ngay trong phép nhân, dù P là long long. Khai báo x, y kiểu long long, hoặc viết 1LL * x * y."},
+
+{t:"wa", code:String.raw`long long P[100005], x, best;
+int n, k, i;
+int main()
+{
+    cin >> n >> k;
+    for (i = 1; i <= n; i++)
+    {
+        cin >> x;
+        P[i] = P[i - 1] + x;
+    }
+    best = P[k];
+    for (i = k + 1; i < n; i++)
+        best = max(best, P[i] - P[i - k]);
+    cout << best;
+}`,
+ q:"Đề: in tổng lớn nhất của k phần tử liên tiếp.\nVới input\n4 2\n1 2 3 9\nchương trình in 5 thay vì 12. Vì sao WA?",
+ inp:"4 2\n1 2 3 9\n", got:"5",
+ o:["best = P[k] là tổng của k + 1 phần tử đầu nên lệch ngay từ đầu; phải là P[k - 1]","Hiệu P[i] - P[i - k] chỉ gồm k - 1 phần tử; phải viết P[i] - P[i - k - 1]","Điều kiện i < n làm vòng lặp dừng trước i = n, bỏ sót đoạn k phần tử cuối cùng","Vòng lặp bắt đầu từ i = k + 1 nên bỏ sót đoạn k phần tử đầu tiên"], a:2,
+ e:"Đoạn kết thúc ở i = n là P[n] - P[n - k] = 3 + 9 = 12, nhưng vòng lặp chỉ chạy tới i = n - 1. Dãy đánh số từ 1 thì điều kiện là i <= n. Đoạn đầu tiên không bị sót vì đã có best = P[k]."},
+
+{t:"wa", code:String.raw`long long P[100005], x, best;
+int n, k, i;
+int main()
+{
+    cin >> n >> k;
+    for (i = 1; i <= n; i++)
+    {
+        cin >> x;
+        P[i] = P[i - 1] + x;
+    }
+    best = -1e9;
+    for (i = k; i <= n; i++)
+        best = max(best, P[i] - P[i - k]);
+    cout << best;
+}`,
+ q:"Đề: |a[i]| ≤ 10^9, in tổng lớn nhất của k phần tử liên tiếp.\nVới input\n3 2\n-1000000000 -1000000000 -5\nchương trình in -1000000000 thay vì -1000000005. Vì sao WA?",
+ inp:"3 2\n-1000000000 -1000000000 -5\n", got:"-1000000000",
+ o:["Số -1e9 là số thực nên gán vào biến long long bị làm tròn sai","Vòng lặp bắt đầu từ i = k nên bỏ sót đoạn k phần tử đầu tiên","Hàm max không dùng được với số âm; phải dùng min rồi đổi dấu","Giá trị khởi tạo -1e9 chưa đủ nhỏ: tổng k số có thể nhỏ hơn -10^9"], a:3,
+ e:"Tổng của k số có thể xuống tới -k · 10^9. Ở đây hai đoạn có tổng -2·10^9 và -1000000005, đều nhỏ hơn -1e9, nên best giữ nguyên giá trị khởi tạo. Khởi tạo best = P[k] (đoạn đầu), hoặc một số đủ nhỏ như -1e18."},
+
+{t:"wa", code:String.raw`long long P, x, minP, best;
+int n, i;
+int main()
+{
+    cin >> n;
+    minP = 0;
+    best = -1e18;
+    for (i = 1; i <= n; i++)
+    {
+        cin >> x;
+        P = P + x;
+        minP = min(minP, P);
+        best = max(best, P - minP);
+    }
+    cout << best;
+}`,
+ q:"Đề: in tổng lớn nhất của một đoạn liên tiếp khác rỗng.\nVới input\n3\n-4 -2 -7\nchương trình in 0 thay vì -2. Vì sao WA?",
+ inp:"3\n-4 -2 -7\n", got:"0",
+ o:["Đưa P vào minP trước khi lấy đáp án, nên P - minP có thể bằng 0, tức là đoạn rỗng","minP khởi tạo bằng 0 là sai vì 0 không thuộc dãy; phải khởi tạo bằng 1e18","Dãy toàn số âm nên phải lấy P + minP thay cho P - minP","best khởi tạo -1e18 quá nhỏ làm phép max bị tràn kiểu long long"], a:0,
+ e:"Ở mỗi r phải lấy đáp án trước (dùng nhỏ nhất của các tiền tố đứng trước r) rồi mới đưa P vào minP. Viết ngược thì minP có thể chính là P, hiệu bằng 0 ứng với đoạn không có phần tử nào. Đổi chỗ hai dòng min và max; minP = 0 là đúng vì đó là P[0]."},
+
+{t:"wa", code:String.raw`long long P[100005], x, best;
+int n, k, i;
+int main()
+{
+    cin >> n >> k;
+    for (i = 1; i <= n; i++)
+    {
+        cin >> x;
+        P[i] = P[i - 1] + x;
+    }
+    best = -1e18;
+    for (i = k + 1; i <= n; i++)
+        best = max(best, P[i] - P[i - k]);
+    cout << best;
+}`,
+ q:"Đề: in tổng lớn nhất của k phần tử liên tiếp.\nVới input\n4 2\n9 1 -5 2\nchương trình in -3 thay vì 10. Vì sao WA?",
+ inp:"4 2\n9 1 -5 2\n", got:"-3",
+ o:["Điều kiện i <= n làm vòng lặp đọc quá cuối mảng; phải là i < n","Vòng lặp bắt đầu từ i = k + 1 nên bỏ sót đoạn đầu tiên P[k] - P[0]","Hiệu P[i] - P[i - k] gồm k + 1 phần tử; phải viết P[i] - P[i - k + 1]","Giá trị -1e18 quá nhỏ nên max luôn trả về số âm"], a:1,
+ e:"Đoạn đầu gồm a[1..k], kết thúc ở i = k, có tổng P[k] - P[0] = 10. Vòng lặp chạy từ k + 1 nên không xét nó. Cho i chạy từ k, hoặc khởi tạo best = P[k]."},
+
+{t:"wa", code:String.raw`long long P[100005], x, best;
+int n, k, i;
+int main()
+{
+    cin >> n >> k;
+    for (i = 1; i <= n; i++)
+    {
+        cin >> x;
+        P[i] = P[i - 1] + x;
+    }
+    best = -1e18;
+    for (i = k; i <= n; i++)
+        best = max(best, P[i] - P[i - k + 1]);
+    cout << best;
+}`,
+ q:"Đề: in tổng lớn nhất của k phần tử liên tiếp.\nVới input\n3 2\n5 1 1\nchương trình in 1 thay vì 6. Vì sao WA?",
+ inp:"3 2\n5 1 1\n", got:"1",
+ o:["Vòng lặp bắt đầu từ i = k nên bỏ sót đoạn k phần tử đầu tiên","Điều kiện i <= n làm vòng lặp xét thừa một đoạn nằm ngoài dãy","P[i] - P[i - k + 1] chỉ là tổng của k - 1 phần tử","Vòng đọc dãy phải chạy từ i = 0 thì P[i - k + 1] mới đúng ô"], a:2,
+ e:"Đoạn kết thúc ở i gồm các vị trí i - k + 1 đến i, tức l = i - k + 1, và tổng là P[i] - P[l - 1] = P[i] - P[i - k]. Viết P[i - k + 1] là quên trừ 1 ở l - 1, mất phần tử đầu của đoạn."},
+
+{t:"wa", code:String.raw`long long P[100005], x;
+int n, i, ans;
+int main()
+{
+    cin >> n;
+    for (i = 1; i <= n; i++)
+    {
+        cin >> x;
+        P[i] = P[i - 1] + x;
+    }
+    ans = -1;
+    for (i = 1; i <= n; i++)
+    {
+        if (P[i - 1] == P[n] - P[i])
+            ans = i;
+            break;
+    }
+    cout << ans;
+}`,
+ q:"Đề: in vị trí i nhỏ nhất mà tổng bên trái i bằng tổng bên phải i, không có thì in -1.\nVới input\n5\n1 2 3 2 1\nchương trình in -1 thay vì 3. Vì sao WA?",
+ inp:"5\n1 2 3 2 1\n", got:"-1",
+ o:["Tổng bên trái i phải là P[i], không phải P[i - 1], nên điều kiện không bao giờ đúng","ans khởi tạo bằng -1 nên phép gán ans = i không có tác dụng","Tổng bên phải i phải là P[n] - P[i - 1], nên điều kiện không bao giờ đúng","Lệnh break không nằm trong if nên vòng lặp dừng ngay sau lượt i = 1"], a:3,
+ e:"if không có ngoặc nhọn chỉ điều khiển một lệnh là ans = i. Lệnh break đứng ngoài if và chạy ngay ở lượt i = 1. Hai lệnh cùng thuộc if thì phải bọc trong { }."},
+
+{t:"wa", code:String.raw`long long P[100005], x;
+int n, i;
+int main()
+{
+    cin >> n;
+    for (i = 1; i <= n; i++)
+    {
+        cin >> x;
+        P[i] = P[i - 1] + x;
+    }
+    for (i = 1; i <= n; i++)
+        if (P[i - 1] == P[n] - P[i])
+            break;
+    cout << i;
+}`,
+ q:"Đề: in vị trí i nhỏ nhất mà tổng bên trái i bằng tổng bên phải i, không có thì in -1.\nVới input\n3\n1 2 3\nchương trình in 4 thay vì -1. Vì sao WA?",
+ inp:"3\n1 2 3\n", got:"4",
+ o:["Không tìm thấy thì i = n + 1 và chương trình in luôn số đó","Điều kiện so sánh lệch chỉ số nên bỏ qua vị trí đúng là i = 3","Lệnh break làm i tăng thêm 1 trước khi thoát vòng lặp","Vòng lặp phải dừng ở i < n vì vị trí n không có phần tử bên phải"], a:0,
+ e:"Khi không vị trí nào thoả mãn, vòng lặp kết thúc với i = n + 1 = 4. Cần một biến ans khởi tạo bằng -1, gán ans = i khi tìm thấy, rồi in ans."},
+
+{t:"wa", code:String.raw`long long P[100005], x;
+int n, q, i, l, r;
+int main()
+{
+    cin >> n >> q;
+    for (i = 1; i <= n; i++)
+    {
+        cin >> x;
+        P[i] = P[i - 1] + x;
+    }
+    for (i = 1; i <= q; i++)
+    {
+        cin >> l >> r;
+        cout << P[r] - P[l - 1] << "\n";
+    }
+}`,
+ q:"Đề: n số xếp thành vòng tròn; mỗi câu hỏi cho l, r, tính tổng khi đi từ vị trí l theo chiều tăng tới vị trí r (hết vị trí n thì quay về vị trí 1).\nVới input\n5 1\n1 2 3 4 5\n4 2\nchương trình in -3 thay vì 12. Vì sao WA?",
+ inp:"5 1\n1 2 3 4 5\n4 2\n", got:"-3",
+ o:["Khi l > r chỉ cần đổi chỗ l và r rồi dùng công thức cũ","Khi l > r phải lấy trị tuyệt đối của P[r] - P[l - 1]","Chưa xét l > r; khi đó tổng là P[n] - P[l - 1] + P[r]","Khi l > r tổng là P[n] - (P[r] - P[l - 1])"], a:2,
+ e:"Với l = 4, r = 2 đoạn gồm các vị trí 4, 5, 1, 2: phần cuối dãy P[5] - P[3] = 9 cộng phần đầu dãy P[2] = 3, được 12. Đổi chỗ l và r thì thành tổng đoạn [2, 4] = 9, là đoạn khác."},
+
+{t:"wa", code:String.raw`long long P[100005], x;
+int n, q, i, l, r;
+int main()
+{
+    cin >> n >> q;
+    for (i = 1; i <= n; i++)
+    {
+        cin >> x;
+        P[i] = P[i - 1] + x;
+    }
+    for (i = 1; i <= q; i++)
+    {
+        cin >> l >> r;
+        cout << P[r] - P[l - 1];
+    }
+}`,
+ q:"Đề: mỗi câu hỏi in tổng đoạn trên một dòng.\nVới input\n3 2\n1 2 3\n1 2\n2 3\nchương trình in 35 trên một dòng thay vì hai dòng 3 và 5. Vì sao WA?",
+ inp:"3 2\n1 2 3\n1 2\n2 3\n", got:"35",
+ o:["Công thức tổng đoạn sai nên hai câu hỏi cộng lại thành 35","Thiếu xuống dòng sau mỗi đáp án nên hai kết quả 3 và 5 dính liền nhau","Biến i dùng cho cả hai vòng lặp nên câu hỏi thứ hai tính sai","Chương trình chỉ đọc được một câu hỏi rồi in luôn P[n]"], a:1,
+ e:"Hai tổng đều đúng (3 và 5) nhưng in liền nhau thành 35, máy chấm đọc thành một số. Thêm << \"\\n\" sau mỗi đáp án."},
+
+{t:"wa", code:String.raw`long long P[100005], x, best;
+int n, k, i;
+int main()
+{
+    cin >> n >> k;
+    for (i = 1; i <= n; i++)
+    {
+        cin >> x;
+        P[i] = P[i - 1] + x;
+    }
+    best = -1e18;
+    for (i = 1; i <= n; i++)
+        best = max(best, P[i + k - 1] - P[i - 1]);
+    cout << best;
+}`,
+ q:"Đề: in tổng lớn nhất của k phần tử liên tiếp.\nVới input\n3 2\n-1 -2 -3\nchương trình in 3 thay vì -3. Vì sao WA?",
+ inp:"3 2\n-1 -2 -3\n", got:"3",
+ o:["P[i + k - 1] - P[i - 1] gồm k + 1 phần tử; phải viết P[i + k - 1] - P[i]","Vòng lặp bắt đầu từ i = 1 nên dùng tới ô P[0] chưa được gán","best khởi tạo -1e18 nên phép trừ hai số âm bị đổi dấu","i chạy tới n nên chỉ số i + k - 1 vượt quá n, đọc cả ô P[n + 1] chưa được tính"], a:3,
+ e:"Ở đây i là đầu trái của đoạn, đầu phải là i + k - 1 và phải không quá n, nên i chỉ chạy tới n - k + 1. Với i = 3 chương trình lấy P[4] - P[2] = 0 - (-3) = 3, một đoạn không có thật."},
+
+{t:"wa", code:String.raw`long long D[100005];
+int n, m, i, l, r, x;
+int main()
+{
+    cin >> n >> m;
+    for (i = 1; i <= m; i++)
+    {
+        cin >> l >> r >> x;
+        D[l] = D[l] + x;
+        D[r] = D[r] - x;
+    }
+    for (i = 1; i <= n; i++)
+    {
+        D[i] = D[i - 1] + D[i];
+        cout << D[i] << " ";
+    }
+}`,
+ q:"Đề: dãy n số 0, mỗi thao tác cộng x vào mọi phần tử từ vị trí l đến vị trí r; in dãy sau m thao tác.\nVới input\n6 1\n3 5 2\nchương trình in 0 0 2 2 0 0 thay vì 0 0 2 2 2 0. Vì sao WA?",
+ inp:"6 1\n3 5 2\n", got:"0 0 2 2 0 0",
+ o:["Trừ x ở ô D[r] thay vì ô D[r + 1], nên phần tử ở vị trí r không được cộng","Cộng x ở ô D[l] thay vì ô D[l - 1], nên phần cộng bắt đầu muộn một vị trí","Vòng lặp cuối lấy tổng tiền tố của D hai lần nên kết quả bị lệch","Phải in D[i] trước rồi mới lấy D[i] = D[i - 1] + D[i]"], a:0,
+ e:"Phần tăng x phải còn hiệu lực tới hết vị trí r và chỉ bị triệt tiêu từ vị trí r + 1. Trừ ở D[r] làm vị trí r mất phần cộng. Viết D[r + 1] = D[r + 1] - x, và khai báo mảng dài n + 2."},
+
+{t:"wa", code:String.raw`map<long long, int> cnt;
+long long P, k, x, ans;
+int n, i;
+int main()
+{
+    cin >> n >> k;
+    for (i = 1; i <= n; i++)
+    {
+        cin >> x;
+        P = P + x;
+        ans = ans + cnt[P - k];
+        cnt[P]++;
+    }
+    cout << ans;
+}`,
+ q:"Đề: đếm số đoạn liên tiếp có tổng bằng k.\nVới input\n3 3\n1 2 3\nchương trình in 1 thay vì 2. Vì sao WA?",
+ inp:"3 3\n1 2 3\n", got:"1",
+ o:["Phải đưa P vào cnt trước rồi mới cộng cnt[P - k] vào ans","Phải tra cnt[P + k] vì đoạn có tổng k thì tiền tố sau lớn hơn k","Thiếu cnt[0] = 1 nên các đoạn bắt đầu từ vị trí 1 bị bỏ sót","Biến P không phải mảng nên không nhớ được các tiền tố trước"], a:2,
+ e:"Hai đoạn có tổng 3 là [1, 2] và [3, 3]. Đoạn [1, 2] ứng với P[2] - P[0] = 3 - 0, cần tiền tố P[0] = 0 có sẵn trong bảng đếm. Thêm cnt[0] = 1 trước vòng lặp."},
+
+// ---------- Phần 3: vì sao bị RE ----------
+{t:"re", code:String.raw`long long P[1005];
+int n, i;
+int main()
+{
+    cin >> n;
+    for (i = 1; i <= n; i++)
+        P[i] = P[i - 1] + i;
+    cout << P[n];
+}`,
+ q:"Đề: 1 ≤ n ≤ 10^5, in tổng 1 + 2 + … + n. Với n = 4 chương trình in đúng 10. Với input\n100000\nchương trình bị dừng đột ngột (Runtime Error). Nguyên nhân?",
+ inp:"100000\n", crash:true,
+ o:["Tổng 1 + 2 + … + 100000 vượt quá kiểu long long","Mảng P chỉ có 1005 ô trong khi đề cho n tới 10^5","Vòng lặp bắt đầu từ i = 1 nên ô P[0] chưa có giá trị","Mảng khai báo ngoài main không dùng được với n đọc từ bàn phím"], a:1,
+ e:"Mảng khai báo theo giới hạn của đề, không theo ví dụ. Với n = 10^5 chương trình ghi tới P[100000] trong khi mảng chỉ có 1005 ô. Khai báo P[100005]."},
+
+{t:"re", code:String.raw`int D[100005];
+int n, i, l, r;
+int main()
+{
+    cin >> n;
+    for (i = 1; i <= n; i++)
+    {
+        cin >> l >> r;
+        D[l]++;
+        D[r + 1]--;
+    }
+    cout << D[1];
+}`,
+ q:"Đề: n ≤ 10^5 khách, khách thứ i có mặt từ thời điểm l đến thời điểm r, 1 ≤ l ≤ r ≤ 10^9. Với input\n1\n5 1000000000\nchương trình bị dừng đột ngột (Runtime Error). Nguyên nhân?",
+ inp:"1\n5 1000000000\n", crash:true,
+ o:["Số 1000000000 vượt quá kiểu int nên biến r đọc vào bị sai","Phép D[r + 1]-- làm ô đó âm, mà mảng int không chứa được số âm","Mảng D kiểu int không dùng được phép ++ và --; phải là long long","Chỉ số của D là thời điểm, tới 10^9, còn mảng chỉ dài theo số khách n"], a:3,
+ e:"Mảng có chỉ số là giá trị thì phải dài theo giá trị lớn nhất, không theo n. Ô D[1000000001] nằm rất xa ngoài mảng 100005 ô. Số 10^9 thì vẫn vừa kiểu int."},
+
+{t:"re", code:String.raw`int n, i;
+int main()
+{
+    long long P[10000005];
+    cin >> n;
+    P[0] = 0;
+    for (i = 1; i <= n; i++)
+    {
+        cin >> P[i];
+        P[i] = P[i - 1] + P[i];
+    }
+    cout << P[n];
+}`,
+ q:"Đề: n ≤ 10^7. Với input\n3\n1 2 3\nchương trình đã bị dừng đột ngột (Runtime Error). Nguyên nhân?",
+ inp:"3\n1 2 3\n", crash:true,
+ o:["Mảng 80 MB khai báo trong main vượt bộ nhớ ngăn xếp","Không được đọc thẳng vào P[i] rồi cộng tiếp vào chính ô đó","Mảng P dài 10000005 ô là thiếu vì còn cần ô P[n + 1]","Hàm main không có lệnh return 0 nên chương trình dừng sai cách"], a:0,
+ e:"Biến khai báo trong hàm nằm ở ngăn xếp, vùng nhớ nhỏ hơn nhiều so với 80 MB. Chương trình dừng ngay khi vào main, dù n chỉ bằng 3. Đưa mảng ra khai báo toàn cục."},
+
+{t:"re", code:String.raw`int n, i;
+int main()
+{
+    long long P[n + 1];
+    cin >> n;
+    P[0] = 0;
+    for (i = 1; i <= n; i++)
+        P[i] = P[i - 1] + i;
+    cout << P[n];
+}`,
+ q:"Đề: 1 ≤ n ≤ 10^5, in tổng 1 + 2 + … + n. Với input\n100000\nchương trình bị dừng đột ngột (Runtime Error). Nguyên nhân?",
+ inp:"100000\n", crash:true,
+ o:["Tổng 1 + 2 + … + 100000 vượt quá kiểu long long","Mảng P dài n + 1 là thiếu, vòng lặp cần tới ô P[n + 1]","Mảng P được tạo trước khi đọc n: lúc đó n = 0 nên mảng chỉ có 1 ô","Biến i khai báo toàn cục nên không dùng làm chỉ số của mảng trong main được"], a:2,
+ e:"Dòng long long P[n + 1] chạy khi n còn bằng 0 (biến toàn cục tự gán 0). Đọc n sau đó không làm mảng dài ra, các lệnh P[i] ghi ra ngoài mảng. Đọc n trước rồi mới khai báo thì hết lỗi này, nhưng mảng lớn trong main lại dễ vượt ngăn xếp; cách chắc chắn là khai báo toàn cục theo giới hạn của đề: long long P[100005]."},
+
+{t:"re", code:String.raw`long long P[100005], x;
+int n, q, i, l, r;
+int main()
+{
+    cin >> n >> q;
+    for (i = 1; i <= n; i++)
+    {
+        cin >> x;
+        P[i] = P[i - 1] + x;
+    }
+    for (i = 1; i <= q; i++)
+    {
+        cin >> l >> r;
+        cout << (P[r] - P[l - 1]) / (r - l) << "\n";
+    }
+}`,
+ q:"Đề: mỗi câu hỏi in phần nguyên của trung bình cộng các phần tử từ vị trí l đến vị trí r. Với input\n3 1\n4 5 6\n2 2\nchương trình bị dừng đột ngột (Runtime Error). Nguyên nhân?",
+ inp:"3 1\n4 5 6\n2 2\n", crash:true,
+ o:["Với l = 2 thì P[l - 1] là ô nằm ngoài mảng P","Đoạn [l, r] có r - l + 1 phần tử; khi l = r là chia cho 0","Hiệu P[r] - P[l - 1] bằng 0 khi l = r nên phép chia không thực hiện được","Không chia được số long long cho số int; phải ép kiểu trước"], a:1,
+ e:"Đoạn [l, r] có r - l + 1 phần tử. Chia cho r - l thì mọi đáp án đều sai, và với đoạn một phần tử (l = r) là phép chia cho 0, chương trình dừng đột ngột. Sửa thành (P[r] - P[l - 1]) / (r - l + 1), khi đó câu hỏi (2, 2) in 5."}
+];
+/*END*/
+
+const DE = {id: "tong_tien_to", chu: "tổng tiền tố", goiY: "chỉ số l − 1, ô P[0], kiểu long long và giá trị khởi tạo"};
+const PART = {
+  lt: {tieu: "Câu hỏi lý thuyết", mo: "hiểu công thức, tính tay trên dãy nhỏ", noCode: true},
+  wa: {tieu: "Vì sao bị WA?", mo: "chạy được nhưng sai kết quả"},
+  re: {tieu: "Vì sao bị RE?", mo: "lỗi khi chạy chương trình"}
+};
+Object.keys(PART).forEach((t, i) => { PART[t].so = i + 1; });
+const LET = ["A","B","C","D"];
+const LS = DE.id + "_quiz_results_v1", LSNAME = DE.id + "_quiz_name_v1";
+const $ = id => document.getElementById(id);
+
+/* ---------- lưu trữ ---------- */
+let memStore = [];   // dự phòng khi trình duyệt chặn localStorage (chỉ sống đến khi đóng trang)
+function loadAll(){ try { return JSON.parse(localStorage.getItem(LS) || "[]"); } catch(e){ return memStore; } }
+function saveAll(arr){ memStore = arr; try { localStorage.setItem(LS, JSON.stringify(arr)); return true; } catch(e){ return false; } }
+function getName(){ try { return localStorage.getItem(LSNAME) || ""; } catch(e){ return ""; } }
+function setName(s){ try { localStorage.setItem(LSNAME, s); } catch(e){} }
+
+/* ---------- trộn ---------- */
+function shuffle(a){
+  a = a.slice();
+  for (let i = a.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+let student = "", att = null;
+
+/* Trộn thứ tự câu TRONG từng loại (giữ thứ tự loại: in ra gì → WA → RE) và trộn thứ tự đáp án từng câu. */
+function newAttempt(){
+  const g = {};
+  Object.keys(PART).forEach(t => { g[t] = []; });
+  Q.forEach((q, id) => g[q.t].push(id));
+  const ids = [].concat(...Object.keys(PART).map(t => shuffle(g[t])));
+  att = {
+    t0: Date.now(), cur: 0, submitted: false, saved: null,
+    items: ids.map(id => ({id: id, order: shuffle([0,1,2,3]), chosen: null}))
+  };
+}
+
+function showScreen(name){
+  ["start","quiz","result"].forEach(s => $(s).classList.toggle("hidden", s !== name));
+  if (name !== "quiz" && document.fullscreenElement) { try { document.exitFullscreen(); } catch(e){} }
+}
+
+function isRight(it){ return it.chosen !== null && it.order[it.chosen] === Q[it.id].a; }
+function counts(){
+  let d = 0, r = 0;
+  att.items.forEach(it => { if (it.chosen !== null) d++; if (isRight(it)) r++; });
+  return {d: d, r: r};
+}
+
+/* ---------- vẽ màn làm bài ---------- */
+function renderNav(){
+  const nav = $("nav");
+  nav.innerHTML = "";
+  let prevT = null;
+  att.items.forEach((it, i) => {
+    const b = document.createElement("button");
+    b.className = "socau";
+    if (prevT !== null && Q[it.id].t !== prevT) b.classList.add("gap");
+    prevT = Q[it.id].t;
+    if (i === att.cur) b.classList.add("cur");
+    if (it.chosen !== null) b.classList.add(isRight(it) ? "ok" : "no");
+    b.textContent = i + 1;
+    b.title = "Câu " + (i + 1) + " · " + PART[Q[it.id].t].tieu;
+    b.addEventListener("click", () => { att.cur = i; renderQuestion(); });
+    nav.appendChild(b);
+  });
+  const cur = nav.children[att.cur];
+  if (cur && cur.scrollIntoView) cur.scrollIntoView({block: "nearest", inline: "nearest"});
+}
+
+function el(tag, cls, text){
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text !== undefined) e.textContent = text;
+  return e;
+}
+
+function renderQuestion(){
+  const it = att.items[att.cur], q = Q[it.id], P = PART[q.t];
+  const reveal = att.submitted || it.chosen !== null;
+  const correctPos = it.order.indexOf(q.a);
+
+  $("nhan").textContent = "Phần " + P.so + " · Câu " + (att.cur + 1) + " / " + Q.length;
+  $("tieude").textContent = P.tieu;
+
+  const stage = $("stage");
+  stage.innerHTML = "";
+  const than = el("div", "than");
+
+  // mã + câu hỏi (dải cam bên phải khi đề có thêm thông tin); câu không mã (loại noCode) chỉ có dải câu hỏi, chiếm cả hàng
+  const coMa = !!(q.code && q.code.trim());
+  const hang = el("div", "hang" + (coMa ? "" : " khongma"));
+  if (coMa) hang.appendChild(el("pre", "ma", q.code));
+  if (q.q !== P.tieu || !coMa){
+    const hoi = el("div", "chot hoi");
+    hoi.appendChild(el("div", "nhom", "Câu hỏi"));
+    // Dữ liệu vào nằm lẫn trong lời câu hỏi: tách ra thành khối Input riêng, phông mã
+    const vao = (q.inp || "").trim();
+    const k = vao ? q.q.indexOf("\n" + vao + "\n") : -1;
+    if (k >= 0){
+      hoi.appendChild(el("div", "", (q.q.slice(0, k).replace(/Với input\s*$/, "") + " Với dữ liệu vào:").trim()));
+      const khoi = el("div", "vao");
+      khoi.appendChild(el("span", "nhom", "Input"));
+      khoi.appendChild(el("pre", "", vao));
+      hoi.appendChild(khoi);
+      const sau = q.q.slice(k + vao.length + 2).trim();
+      hoi.appendChild(el("div", "", sau.charAt(0).toUpperCase() + sau.slice(1)));
+    } else hoi.appendChild(el("div", "", q.q));
+    hang.appendChild(hoi);
+  }
+  than.appendChild(hang);
+
+  // bốn đáp án
+  const opts = el("div", "opts");
+  it.order.forEach((oi, pos) => {
+    const b = el("button", "opt");
+    b.appendChild(el("span", "k", LET[pos]));
+    const txt = q.o[oi];
+    const t = el("span", "t" + (q.t === "out" && /^[\d: ]+$/.test(txt) ? " ra" : ""), txt);
+    b.appendChild(t);
+    if (reveal){
+      b.disabled = true;
+      if (pos === correctPos){ b.classList.add("right"); b.appendChild(el("span", "dau-kq", "✓")); }
+      else if (pos === it.chosen){ b.classList.add("wrong"); b.appendChild(el("span", "dau-kq", "✗")); }
+      else b.classList.add("mo");
+    }
+    b.addEventListener("click", () => choose(pos));
+    opts.appendChild(b);
+  });
+  than.appendChild(opts);
+
+  // kết luận + lời giải
+  if (reveal){
+    const giai = el("div", "giai");
+    let ket;
+    if (it.chosen === null) ket = el("div", "ket bo", "Bỏ trống · đáp án " + LET[correctPos]);
+    else if (it.chosen === correctPos) ket = el("div", "ket", "✓ Chính xác");
+    else ket = el("div", "ket sai", "✗ Chưa đúng · đáp án " + LET[correctPos]);
+    giai.appendChild(ket);
+    const chot = el("div", "chot");
+    chot.appendChild(el("div", "nhom", "Lời giải"));
+    chot.appendChild(el("div", "", q.e));
+    giai.appendChild(chot);
+    than.appendChild(giai);
+  }
+
+  stage.appendChild(than);
+  $("prev").disabled = att.cur === 0;
+  $("next").disabled = att.cur === att.items.length - 1;
+  renderNav();
+  updateStat();
+  vuaKhung();          // đo sau cùng, khi đầu trang và thanh dưới đã ổn định
+  stage.scrollTop = 0;
+}
+
+/* Chọn cỡ chữ to nhất (14–64px) để toàn bộ câu hỏi vừa khung nội dung: không tràn dọc, khối mã không phải cuộn ngang.
+   Tìm nhị phân trên cỡ chữ của .than; mọi kích thước bên trong tính theo em nên co giãn cùng nhau. */
+function vuaKhung(){
+  const stage = $("stage"), than = stage.querySelector(".than");
+  if (!than || $("quiz").classList.contains("hidden")) return;
+  const vua = () => {
+    if (stage.scrollHeight > stage.clientHeight + 1) return false;
+    for (const p of than.querySelectorAll("pre.ma")) if (p.scrollWidth > p.clientWidth + 1) return false;
+    return true;
+  };
+  // Tắt thanh cuộn trong lúc đo: thanh cuộn hiện ra làm hẹp khung, chữ xuống dòng thêm, phép đo sai lệch.
+  stage.style.overflow = "hidden";
+  // câu không mã (lý thuyết) ít chữ: trần 40px, kẻo chữ phình to quá cỡ các câu có mã
+  let lo = 14, hi = than.querySelector("pre.ma") ? 64 : 40;
+  than.style.fontSize = hi + "px";
+  if (!vua()){
+    while (hi - lo > 0.5){
+      const mid = (lo + hi) / 2;
+      than.style.fontSize = mid + "px";
+      if (vua()) lo = mid; else hi = mid;
+    }
+    than.style.fontSize = lo + "px";
+  }
+  stage.style.overflow = "";
+  // Vừa khít đúng từng px thì bật thanh cuộn lại có thể làm khung hẹp đi, chữ xuống dòng thêm, lại tràn: lùi dần 0.5px
+  // (TKNP 11/12/2026, câu 18.7px tràn 26px ở 1366 × 768)
+  let f = parseFloat(than.style.fontSize) || 20;
+  while (f > 14 && stage.scrollHeight > stage.clientHeight + 1){
+    f = Math.max(14, f - 0.5);
+    than.style.fontSize = f + "px";
+  }
+}
+let henVua = 0;
+window.addEventListener("resize", () => { clearTimeout(henVua); henVua = setTimeout(vuaKhung, 80); });
+
+function updateStat(){
+  const c = counts();
+  $("done").textContent = c.d; $("right").textContent = c.r;
+  $("pg").style.width = (c.d / Q.length * 100) + "%";
+  $("submitTxt").textContent = att.submitted ? "Xem điểm" : "Nộp bài";
+}
+
+function choose(pos){
+  if (att.submitted) return;
+  const it = att.items[att.cur];
+  if (it.chosen !== null) return;
+  it.chosen = pos;
+  renderQuestion();
+}
+
+/* ---------- nộp bài và lưu ---------- */
+function submit(){
+  if (!att.submitted){
+    const c = counts();
+    if (c.d < Q.length && !confirm("Bạn còn " + (Q.length - c.d) + " câu chưa trả lời (tính là sai). Vẫn nộp bài?")) return;
+    att.submitted = true;
+    const wrong = [];
+    att.items.forEach(it => { if (!isRight(it)) wrong.push(it.id + 1); });
+    const rec = {
+      name: student, at: new Date().toISOString(),
+      score: c.r, total: Q.length,
+      sec: Math.round((Date.now() - att.t0) / 1000),
+      wrong: wrong.sort((a, b) => a - b)
+    };
+    const all = loadAll(); all.push(rec);
+    att.saved = saveAll(all);
+    att.rec = rec;
+  }
+  showResult();
+}
+
+function fmtTime(sec){ return Math.floor(sec / 60) + " phút " + (sec % 60) + " giây"; }
+
+function showResult(){
+  const r = att.rec;
+  $("rWho").textContent = "Kết quả · " + r.name;
+  $("rScore").textContent = r.score + " / " + r.total + " câu đúng";
+  const p = r.score / r.total;
+  $("rMsg").textContent = p >= 0.9 ? "Rất tốt, bạn nắm chắc " + DE.chu + "." :
+    p >= 0.7 ? "Khá tốt. Xem lại các câu sai" + (DE.goiY ? ", đặc biệt " + DE.goiY : "") + "." :
+    "Hãy xem lại lý thuyết và lời giải từng câu sai rồi làm lại.";
+  $("rTime").textContent = "Thời gian làm bài: " + fmtTime(r.sec) + ".";
+  $("rWrong").textContent = r.wrong.length
+    ? "Các câu sai hoặc bỏ trống (số thứ tự gốc trong đề): " + r.wrong.join(", ") + "."
+    : "Không sai câu nào.";
+  $("rSave").textContent = att.saved
+    ? "Đã lưu kết quả trên trình duyệt của máy này. Cần nộp cho giáo viên thì bấm Tải kết quả (.csv)."
+    : "Không lưu được vào trình duyệt (có thể đang ở chế độ ẩn danh). Hãy bấm Tải kết quả (.csv) để giữ lại.";
+  // điểm từng phần
+  const box = $("rParts");
+  box.innerHTML = "";
+  Object.keys(PART).forEach(t => {
+    const its = att.items.filter(it => Q[it.id].t === t);
+    const ok = its.filter(isRight).length;
+    const d = el("div", ok === its.length ? "dang" : "");
+    d.appendChild(el("b", "", String(PART[t].so)));
+    const s = el("span", "", PART[t].tieu);
+    s.appendChild(el("small", "", "Đúng " + ok + " / " + its.length + " câu"));
+    d.appendChild(s);
+    box.appendChild(d);
+  });
+  showScreen("result");
+}
+
+/* ---------- CSV và lịch sử ---------- */
+function csvCell(s){ s = String(s); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }
+function toCsv(rows){
+  const head = ["Họ và tên", "Thời điểm nộp", "Số câu đúng", "Tổng số câu", "Thời gian (giây)", "Các câu sai (số gốc)"];
+  const lines = [head].concat(rows.map(r => [r.name, new Date(r.at).toLocaleString("vi-VN"), r.score, r.total, r.sec, r.wrong.join(" ")]));
+  return "﻿" + lines.map(l => l.map(csvCell).join(",")).join("\r\n");
+}
+function download(name, text){
+  const blob = new Blob([text], {type: "text/csv;charset=utf-8"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+function stamp(){ const d = new Date(); const z = n => String(n).padStart(2, "0"); return d.getFullYear() + z(d.getMonth()+1) + z(d.getDate()) + "_" + z(d.getHours()) + z(d.getMinutes()); }
+
+function renderHist(){
+  const all = loadAll().slice().reverse();
+  $("hNote").textContent = all.length
+    ? "Dữ liệu chỉ nằm trong trình duyệt này; xoá dữ liệu duyệt web sẽ mất. Dùng Tải .csv để giữ bản sao."
+    : "Chưa có kết quả nào được lưu.";
+  const body = $("hBody");
+  body.innerHTML = "";
+  if (!all.length) return;
+  const w = el("div", "tw");
+  const t = document.createElement("table");
+  t.innerHTML = "<tr><th>#</th><th>Họ và tên</th><th>Thời điểm</th><th>Điểm</th><th>Thời gian</th><th>Câu sai</th></tr>";
+  all.forEach((r, i) => {
+    const tr = document.createElement("tr");
+    [all.length - i, r.name, new Date(r.at).toLocaleString("vi-VN"), r.score + "/" + r.total, fmtTime(r.sec), r.wrong.join(", ")]
+      .forEach(v => tr.appendChild(el("td", "", String(v))));
+    t.appendChild(tr);
+  });
+  w.appendChild(t); body.appendChild(w);
+}
+function openHist(){ renderHist(); $("dlgHist").showModal(); }
+
+/* ---------- luồng chính ---------- */
+function begin(){
+  newAttempt();
+  $("tg").textContent = student;
+  showScreen("quiz");
+  renderQuestion();
+}
+
+$("go").addEventListener("click", () => {
+  const s = $("nm").value.replace(/\s+/g, " ").trim();
+  if (s.length < 2){ $("nmErr").textContent = "Hãy nhập họ và tên đầy đủ."; $("nm").focus(); return; }
+  $("nmErr").textContent = "";
+  student = s; setName(s);
+  begin();
+});
+$("nm").addEventListener("keydown", e => { if (e.key === "Enter") $("go").click(); });
+
+$("reset").addEventListener("click", () => {
+  if (att && !att.submitted && counts().d > 0 && !confirm("Bỏ bài đang làm (chưa nộp, sẽ không được lưu) và làm lại với thứ tự mới?")) return;
+  begin();
+});
+$("rAgain").addEventListener("click", begin);
+$("rReview").addEventListener("click", () => { att.cur = 0; showScreen("quiz"); renderQuestion(); });
+$("rChange").addEventListener("click", () => { $("nm").value = ""; showScreen("start"); $("nm").focus(); });
+$("submit").addEventListener("click", submit);
+$("prev").addEventListener("click", () => { if (att.cur > 0){ att.cur--; renderQuestion(); } });
+$("next").addEventListener("click", () => { if (att.cur < att.items.length - 1){ att.cur++; renderQuestion(); } });
+
+$("fs").addEventListener("click", () => {
+  try {
+    if (document.fullscreenElement) document.exitFullscreen();
+    else document.documentElement.requestFullscreen();
+  } catch(e){}
+});
+document.addEventListener("fullscreenchange", () => {
+  const t = document.fullscreenElement ? "Thoát toàn màn hình" : "Toàn màn hình";
+  $("fs").title = t; $("fs").setAttribute("aria-label", t);
+  setTimeout(vuaKhung, 120);
+});
+
+/* lý thuyết và lịch sử */
+const dlg = $("dlg");
+["theory", "theory0"].forEach(x => $(x).addEventListener("click", () => dlg.showModal()));
+$("closeDlg").addEventListener("click", () => dlg.close());
+dlg.addEventListener("click", e => { if (e.target === dlg) dlg.close(); });
+$("dlgHist").addEventListener("click", e => { if (e.target === $("dlgHist")) $("dlgHist").close(); });
+$("hClose").addEventListener("click", () => $("dlgHist").close());
+$("hist0").addEventListener("click", openHist);
+$("rHist").addEventListener("click", openHist);
+$("hCsv").addEventListener("click", () => { const a = loadAll(); if (a.length) download("ket_qua_" + DE.id + "_" + stamp() + ".csv", toCsv(a)); });
+$("hClear").addEventListener("click", () => {
+  if (loadAll().length && confirm("Xoá toàn bộ kết quả đã lưu trên máy này? Không khôi phục được.")){ saveAll([]); renderHist(); }
+});
+$("rCsv").addEventListener("click", () => { if (att && att.rec) download("ket_qua_" + stamp() + ".csv", toCsv([att.rec])); });
+
+/* bàn phím */
+document.addEventListener("keydown", e => {
+  if ($("quiz").classList.contains("hidden")) return;
+  if (document.querySelector("dialog[open]")) return;
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key === "ArrowRight") $("next").click();
+  else if (e.key === "ArrowLeft") $("prev").click();
+  else {
+    const p = LET.indexOf(e.key.toUpperCase());
+    if (p >= 0) choose(p);
+  }
+});
+
+/* bìa: số câu và danh sách các phần dựng từ Q, PART (không gõ tay) */
+document.querySelectorAll(".tongCau").forEach(x => { x.textContent = Q.length; });
+Object.keys(PART).forEach(t => {
+  const d = el("div", "dang");
+  d.appendChild(el("b", "", String(PART[t].so)));
+  const s = el("span", "", PART[t].tieu);
+  s.appendChild(el("small", "", Q.filter(q => q.t === t).length + " câu" + (PART[t].mo ? " · " + PART[t].mo : "")));
+  d.appendChild(s);
+  $("biaPhan").appendChild(d);
+});
+
+$("nm").value = getName();
+</script>
+</body>
+</html>
