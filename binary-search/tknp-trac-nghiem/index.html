@@ -1,0 +1,1300 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trắc nghiệm tìm kiếm nhị phân kết quả</title>
+<style>
+/* Mặc áo giao diện 3 của bản giảng (sk-kham-pha, khuon_deck.html): nền kem, chữ navy, nhấn xanh – cam.
+   Mỗi màu một vai: cam = đang xét / câu hỏi, xanh = nội dung chốt, xanh lá = đúng, đỏ = sai. */
+:root{--nen:#F7F6F2;--chu:#16233B;--phu:#5B6780;--ke:#D5DCEA;--sot:#EEF1F7;
+  --lam:#1F5FBF;--lamnen:#C9DBF7;--lamnhat:#EAF0FA;--lamdai:#E8F0FD;
+  --cam:#B8530F;--camnen:#F8C99A;--camnhat:#FDEBD3;--camvien:#F2C38F;--camcham:#F2994A;
+  --luc:#14613B;--lucnen:#E3F4EA;--lucvien:#9BD3B1;--do:#B3261E;--donen:#FBE4E1;--dovien:#E8A39C;
+  --kem:#F7F6F2;--kemphu:#C5D0E6;--vong:#55678C;--mo:#8FA0C0}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--nen);color:var(--chu);font-family:"Be Vietnam Pro","Segoe UI",Roboto,Arial,sans-serif;
+  font-size:clamp(16px,1.25vw,22px);line-height:1.45}
+.hidden{display:none !important}
+p{margin:0}
+button{font-family:inherit;color:inherit}
+.ra,code{font-family:Consolas,"Cascadia Mono","Courier New",monospace}
+
+/* ---------- nút ---------- */
+.nut{font-weight:600;font-size:.82em;line-height:1;min-height:2.3em;padding:0 .9em;border-radius:9px;border:2px solid var(--ke);
+  background:#fff;color:var(--chu);cursor:pointer;white-space:nowrap}
+.nut:hover:not(:disabled){border-color:var(--lam)}
+.nut:focus-visible{outline:3px solid var(--camcham);outline-offset:2px}
+.nut:disabled{opacity:.4;cursor:default}
+.nut.cam{background:var(--camcham);border-color:var(--camcham);color:var(--chu)}
+.nut.cam:hover:not(:disabled){border-color:var(--cam)}
+.nut.dam{background:var(--chu);border-color:var(--chu);color:var(--kem)}
+.nut.nhe{border-color:transparent;background:none;color:var(--phu)}
+.nut.nhe:hover:not(:disabled){color:var(--chu);border-color:var(--ke)}
+
+/* ---------- màn tối: bìa và kết quả ---------- */
+.toi{min-height:100dvh;background:var(--chu);color:var(--kem);display:flex;align-items:center;justify-content:center;
+  padding:clamp(24px,5vw,72px) clamp(16px,6vw,96px)}
+.toi .khung{width:min(1280px,100%);display:flex;align-items:center;justify-content:space-between;gap:clamp(28px,5vw,72px);flex-wrap:wrap}
+.toi .trai{flex:1 1 520px;min-width:0}
+.toi .nhan{color:#F4A261;letter-spacing:3.5px}
+.toi h1{font-size:clamp(40px,4.6vw,66px);font-weight:800;line-height:1.08;margin:.25em 0 .35em;
+  background:linear-gradient(180deg,var(--kem) 35%,#F2C38F);-webkit-background-clip:text;background-clip:text;
+  -webkit-text-fill-color:transparent;filter:drop-shadow(0 2px 3px rgba(0,0,0,.45))}
+.toi .phu{font-size:1.1em;line-height:1.45;color:var(--kemphu);max-width:640px}
+.toi .phu+.phu{margin-top:.4em}
+.toi label{display:block;margin:1.4em 0 .4em;font-weight:700;color:var(--kem)}
+.toi input{width:min(520px,100%);font:inherit;font-size:1.05em;padding:.6em .8em;border-radius:10px;border:2px solid var(--vong);
+  background:#22324F;color:var(--kem)}
+.toi input::placeholder{color:var(--mo)}
+.toi input:focus{outline:3px solid var(--camcham);border-color:var(--camcham)}
+.loi{color:#FFB4AB;min-height:1.4em;margin-top:.3em;font-size:.9em}
+.toi .hang{display:flex;gap:12px;flex-wrap:wrap;margin-top:1em}
+.toi .nut{font-size:.9em}
+.toi .nut.vien{background:none;border-color:var(--vong);color:var(--kem)}
+.toi .nut.vien:hover{border-color:var(--kem)}
+.dsphan{display:flex;flex-direction:column;gap:15px;flex:0 1 420px;min-width:260px}
+.dsphan div{display:flex;align-items:center;gap:16px;font-size:1.05em;color:var(--mo)}
+.dsphan b{flex:0 0 auto;width:2.1em;height:2.1em;border:2.5px solid var(--vong);border-radius:50%;display:inline-flex;
+  align-items:center;justify-content:center;font-size:.9em}
+.dsphan .dang{color:var(--kem);font-weight:700}
+.dsphan .dang b{background:#F4A261;border-color:#F4A261;color:var(--chu)}
+.dsphan small{display:block;font-size:.78em;font-weight:400;color:var(--kemphu)}
+.toi .ghi{font-size:.85em;color:var(--kemphu);margin-top:.6em;max-width:680px}
+
+/* ---------- màn làm bài ---------- */
+#quiz{display:flex;flex-direction:column;height:100dvh}
+.nhan{font-size:.75em;font-weight:600;color:var(--cam);letter-spacing:2.5px;text-transform:uppercase;line-height:1.5}
+/* đầu màn làm bài: MỘT dòng, cỡ chữ cố định (không co theo nội dung), nhường chỗ cho câu hỏi */
+.dau{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:8px 16px;
+  padding:6px clamp(12px,3vw,48px);border-bottom:1px solid var(--ke);font-size:15px}
+.dau .tieu{display:flex;align-items:baseline;gap:14px;min-width:0;overflow:hidden;white-space:nowrap}
+.dau .nhan{font-size:13px;letter-spacing:2px}
+.dau h1{font-size:24px;line-height:1.25;margin:0;font-weight:700;color:var(--chu);
+  background:linear-gradient(180deg,var(--chu) 30%,var(--lam));-webkit-background-clip:text;background-clip:text;
+  -webkit-text-fill-color:transparent;overflow:hidden;text-overflow:ellipsis}
+.dau .phai{flex:0 0 auto;display:flex;align-items:center;gap:6px}
+.dau .nut{font-size:14px;min-height:34px}
+.icon{width:36px;min-height:34px;padding:0;display:inline-flex;align-items:center;justify-content:center}
+.icon svg,.nut svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.nut.dam{display:inline-flex;align-items:center;gap:6px}
+@media (max-width:640px){.dau .nhan{display:none}.dau h1{font-size:19px}.dem{display:none}}
+.chip{background:var(--camnhat);border:2px solid var(--camvien);border-radius:30px;padding:.15em .8em;font-size:.75em;
+  font-weight:700;color:#9E3F08;white-space:nowrap}
+.dem{font-size:14px;font-weight:600;color:var(--phu);white-space:nowrap;margin:0 6px}
+.dem b{color:var(--chu)}
+/* Vùng nội dung: cỡ chữ của .than do hàm vuaKhung() chọn (to nhất mà vẫn vừa khung), mọi kích thước bên trong tính theo em */
+#stage{flex:1;min-height:0;overflow:auto;padding:12px clamp(12px,3vw,48px)}
+.than{display:flex;flex-direction:column;gap:.7em;font-size:20px}
+.hang{display:flex;gap:.9em;align-items:stretch;flex-wrap:wrap}
+.ma{flex:1 1 auto;background:var(--chu);color:#E8EEF8;border-radius:12px;padding:.6em 1em;margin:0;
+  font-family:Consolas,"Cascadia Mono","Courier New",monospace;font-size:.86em;line-height:1.45;white-space:pre;overflow:auto}
+.hang .ma{flex:0 1 auto;max-width:100%}
+.chot{background:var(--lamdai);border-left:.35em solid var(--lam);border-radius:10px;padding:.5em 1em;line-height:1.4}
+.chot.hoi{background:var(--camnhat);border-left-color:var(--camcham);white-space:pre-line;flex:1 1 15em;align-self:flex-start}
+.hang.khongma .chot.hoi{flex:1 1 100%}   /* câu không mã: dải câu hỏi chiếm cả hàng */
+.chot.hoi .vao{display:inline-block;margin:.35em 0 .45em;background:#fff;border:2px solid var(--camvien);border-radius:10px;padding:.3em .9em .4em;min-width:8em}
+.chot.hoi .vao .nhom{display:block;margin-bottom:.1em}
+.chot.hoi .vao pre{margin:0;font-family:Consolas,"Cascadia Mono","Courier New",monospace;font-size:.92em;line-height:1.35;white-space:pre}
+.chot .nhom{font-size:.7em;font-weight:700;color:var(--phu);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:4px}
+/* đáp án: thẻ trắng, chữ cái trong vòng tròn xanh */
+.opts{display:grid;gap:.55em 1.1em;grid-template-columns:minmax(0,1fr)}
+@media (min-width:760px){.opts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.opt{display:flex;align-items:center;gap:.6em;text-align:left;background:#fff;border:2px solid var(--ke);border-radius:14px;
+  padding:.5em .8em;font-size:1em;line-height:1.35;cursor:pointer;transition:border-color .15s,transform .15s}
+.opt:hover:not(:disabled){border-color:var(--lam);transform:translateY(-1px)}
+.opt:focus-visible{outline:3px solid var(--camcham);outline-offset:2px}
+.opt:disabled{cursor:default}
+.opt .k{flex:0 0 auto;width:1.9em;height:1.9em;border-radius:50%;background:var(--lam);color:#fff;display:inline-flex;
+  align-items:center;justify-content:center;font-weight:700;font-size:.9em}
+.opt .t{flex:1;min-width:0}
+.opt .dau-kq{flex:0 0 auto;font-weight:800;font-size:1.1em}
+.opt.right{background:var(--lucnen);border-color:var(--lucvien)}
+.opt.right .k{background:var(--luc)} .opt.right .dau-kq{color:var(--luc)}
+.opt.wrong{background:var(--donen);border-color:var(--dovien)}
+.opt.wrong .k{background:var(--do)} .opt.wrong .dau-kq{color:var(--do)}
+.opt.mo{opacity:.55}
+/* kết luận + lời giải */
+.giai{display:flex;gap:.8em;align-items:stretch;flex-wrap:wrap;animation:hienra .35s ease-out}
+.ket{flex:0 0 auto;background:var(--lucnen);border:2px solid var(--lucvien);border-radius:12px;padding:.5em .8em;
+  font-weight:700;color:var(--luc);display:flex;align-items:center}
+.ket.sai{background:var(--donen);border-color:var(--dovien);color:var(--do)}
+.ket.bo{background:var(--camnhat);border-color:var(--camvien);color:var(--cam)}
+.giai .chot{flex:1 1 420px}
+@keyframes hienra{from{opacity:0}}
+@media (prefers-reduced-motion:reduce){.giai{animation:none}.opt{transition:none}}
+/* thanh dưới */
+.prog{height:4px;background:var(--ke)}
+.prog i{display:block;height:100%;width:0;background:var(--camcham);transition:width .25s}
+#chan{display:flex;align-items:center;gap:14px;padding:8px clamp(16px,3.5vw,56px);border-top:1px solid var(--ke);background:var(--nen)}
+#chan .tg{font-size:.72em;color:var(--phu);white-space:nowrap}
+@media (max-width:900px){#chan .tg{display:none}}
+#nav{flex:1;min-width:0;display:flex;gap:6px;padding:4px 2px;overflow-x:auto;justify-content:safe center;align-items:center}
+.socau{flex:0 0 auto;width:2em;height:2em;border-radius:50%;border:2px solid var(--ke);background:#fff;color:var(--phu);
+  font-size:.72em;font-weight:700;cursor:pointer;padding:0}
+.socau:hover{border-color:var(--lam)}
+.socau.cur{background:var(--camcham);border-color:var(--cam);color:var(--chu)}
+.socau.ok{background:var(--lucnen);border-color:var(--lucvien);color:var(--luc)}
+.socau.no{background:var(--donen);border-color:var(--dovien);color:var(--do)}
+.socau.cur.ok,.socau.cur.no{box-shadow:0 0 0 3px var(--camcham)}
+.socau.gap{margin-left:16px}
+
+/* ---------- cửa sổ nổi: lý thuyết, kết quả đã lưu ---------- */
+dialog{width:min(1000px,calc(100% - 24px));max-height:calc(100dvh - 32px);padding:0;border:2px solid var(--ke);border-radius:16px;
+  background:#fff;color:var(--chu);box-shadow:0 8px 30px rgba(22,35,59,.22)}
+dialog::backdrop{background:rgba(22,35,59,.55)}
+.dh{position:sticky;top:0;z-index:1;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;
+  padding:14px 24px;background:var(--lamnhat);border-bottom:2px solid var(--ke)}
+.dh h2{margin:0;font-size:1.25em}
+.db{padding:10px 24px 22px;font-size:.92em}
+.db p{margin:6px 0}
+.db h3{margin:18px 0 8px;font-size:.82em;font-weight:700;color:var(--cam);letter-spacing:2px;text-transform:uppercase}
+.db ul{margin:6px 0;padding-left:1.3em}
+.db li+li{margin-top:4px}
+.tw{overflow-x:auto;border-radius:10px;border:1px solid var(--ke)}
+.db table{border-collapse:collapse;width:100%;font-size:.92em}
+.db th{background:var(--chu);color:var(--kem);font-weight:700;padding:9px 12px;text-align:left;white-space:nowrap}
+.db td{padding:8px 12px;border-bottom:1px solid var(--ke);vertical-align:top;background:#fff}
+.db tr:nth-child(even) td{background:var(--sot)}
+.db td code{font-size:.92em;white-space:nowrap;color:var(--lam);font-weight:600}
+.warn{color:var(--do)}
+.small{font-size:.85em;color:var(--phu)}
+</style>
+</head>
+<body>
+
+<!-- Bìa: nhập họ tên -->
+<section id="start" class="toi">
+  <div class="khung">
+    <div class="trai">
+      <!-- SỬA Ở ĐÂY (1): nhãn chủ đề + tên trang (sửa cả <title>) -->
+      <div class="nhan">Tìm kiếm nhị phân kết quả · lớp 8–9</div>
+      <h1>Trắc nghiệm tìm kiếm nhị phân kết quả</h1>
+      <p class="phu"><span class="tongCau">20</span> câu, mỗi lần một câu. Chọn đáp án là thấy ngay đúng sai và lời giải.</p>
+      <p class="phu" style="font-size:.9em">Mọi đoạn mã coi như đã có <span class="ra">#include &lt;bits/stdc++.h&gt;</span> và <span class="ra">using namespace std;</span></p>
+      <label for="nm">Họ và tên</label>
+      <input id="nm" type="text" maxlength="60" autocomplete="name" placeholder="Ví dụ: Nguyễn Văn An">
+      <p class="loi" id="nmErr"></p>
+      <div class="hang">
+        <button class="nut cam" id="go">Bắt đầu làm bài →</button>
+        <button class="nut vien" id="theory0">Lý thuyết</button>
+        <button class="nut vien" id="hist0">Kết quả đã lưu</button>
+      </div>
+    </div>
+    <div class="dsphan" id="biaPhan"><!-- dựng từ PART và Q --></div>
+  </div>
+</section>
+
+<!-- Làm bài -->
+<section id="quiz" class="hidden">
+  <header class="dau">
+    <div class="tieu">
+      <span class="nhan" id="nhan"></span>
+      <h1 id="tieude"></h1>
+    </div>
+    <div class="phai">
+      <span class="dem">Đã làm <b id="done">0</b>/<span class="tongCau">20</span> · Đúng <b id="right">0</b></span>
+      <button class="nut nhe icon" id="theory" title="Lý thuyết: bảng tóm tắt lệnh" aria-label="Lý thuyết"><svg viewBox="0 0 24 24"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/></svg></button>
+      <button class="nut nhe icon" id="fs" title="Toàn màn hình" aria-label="Toàn màn hình"><svg viewBox="0 0 24 24"><path d="M3 9V3h6M21 9V3h-6M3 15v6h6M21 15v6h-6"/></svg></button>
+      <button class="nut icon" id="reset" title="Làm lại (trộn mới)" aria-label="Làm lại"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button>
+      <button class="nut dam" id="submit"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg><span id="submitTxt">Nộp bài</span></button>
+    </div>
+  </header>
+  <main id="stage"></main>
+  <div class="prog"><i id="pg"></i></div>
+  <footer id="chan">
+    <button class="nut" id="prev">← Câu trước</button>
+    <span class="tg" id="tg"></span>
+    <nav id="nav" title="Phím: ← → chuyển câu, A B C D chọn đáp án"></nav>
+    <button class="nut cam" id="next">Câu sau →</button>
+  </footer>
+</section>
+
+<!-- Kết quả -->
+<section id="result" class="toi hidden">
+  <div class="khung">
+    <div class="trai">
+      <div class="nhan" id="rWho"></div>
+      <h1 id="rScore"></h1>
+      <p class="phu" id="rMsg"></p>
+      <p class="phu" id="rTime"></p>
+      <p class="ghi" id="rWrong"></p>
+      <p class="ghi" id="rSave"></p>
+      <div class="hang">
+        <button class="nut cam" id="rAgain">Làm lại (trộn mới)</button>
+        <button class="nut vien" id="rReview">Xem lại bài</button>
+        <button class="nut vien" id="rCsv">Tải kết quả (.csv)</button>
+        <button class="nut vien" id="rHist">Kết quả đã lưu</button>
+        <button class="nut vien" id="rChange">Đổi học sinh</button>
+      </div>
+    </div>
+    <div class="dsphan" id="rParts"></div>
+  </div>
+</section>
+
+<!-- SỬA Ở ĐÂY (4): bảng tóm tắt lý thuyết của chủ đề (nút Lý thuyết); giữ id dlg, closeDlg và các lớp .db .tw .warn -->
+<dialog id="dlg">
+    <div class="dh"><h2>Tóm tắt: tìm kiếm nhị phân kết quả</h2><button class="nut dam" id="closeDlg">Đóng</button></div>
+    <div class="db">
+      <p>Giá trị <code>x</code> gọi là <b>khả thi</b> nếu thoả điều kiện của đề; hàm kiểm tra <code>ok(x)</code> trả lời có / không. Dùng được tìm kiếm nhị phân khi <code>ok(x)</code> <b>đơn điệu</b>: dãy giá trị chỉ đổi một lần.</p>
+
+      <h3>1. Hai dạng bài</h3>
+      <div class="tw"><table>
+        <tr><th>Dạng</th><th>Dãy ok(x) khi x tăng</th><th>Luôn giữ</th><th>In</th></tr>
+        <tr><td>Lớn nhất khả thi</td><td>đúng … đúng sai … sai</td><td><code>lo</code> khả thi, <code>hi</code> không khả thi</td><td><code>lo</code></td></tr>
+        <tr><td>Nhỏ nhất khả thi</td><td>sai … sai đúng … đúng</td><td><code>lo</code> không khả thi, <code>hi</code> khả thi</td><td><code>hi</code></td></tr>
+      </table></div>
+
+      <h3>2. Bốn bước giải</h3>
+      <div class="tw"><table>
+        <tr><th>Bước</th><th>Làm gì</th><th>Bài Phát kẹo</th></tr>
+        <tr><td>1. Đáp số và câu hỏi</td><td>Gọi tên đáp số x; viết ok(x) bằng lời và công thức.</td><td>x là số kẹo mỗi bạn; ok(x): a<sub>1</sub>/x + … + a<sub>n</sub>/x ≥ k (chia nguyên)</td></tr>
+        <tr><td>2. Đơn điệu, dạng</td><td>Vì sao x làm được thì x − 1 (hoặc x + 1) cũng làm được.</td><td>x giảm thì mỗi túi phát được không ít phần hơn; dạng lớn nhất</td></tr>
+        <tr><td>3. Hàm kiểm tra</td><td>Cách tính ok(x), chi phí một lần, giá trị lớn nhất của mỗi biến (chọn kiểu, dừng sớm).</td><td>n phép chia; tổng tới 2·10<sup>14</sup>, dùng <code>long long</code></td></tr>
+        <tr><td>4. Cận và khuôn</td><td>Hai cận kèm lí do chắc chắn đúng phía; kiểm tra tràn số ở <code>lo + hi</code>; in đúng biến; chạy tay ví dụ.</td><td><code>lo = 0</code> (giá trị giả), <code>hi = max a + 1</code>; in <code>lo</code>; 30 lần lặp</td></tr>
+      </table></div>
+
+      <h3>3. Khuôn (dạng lớn nhất khả thi)</h3>
+      <pre class="ma" style="font-size:.95em">lo = 0;          // khả thi (giá trị giả, không bao giờ đem kiểm tra)
+hi = maxA + 1;   // chắc chắn không khả thi
+while (hi - lo &gt; 1)
+{
+    mid = (lo + hi) / 2;
+    if (ok(mid))
+        lo = mid;    // mid khả thi
+    else
+        hi = mid;    // mid không khả thi
+}
+cout &lt;&lt; lo;</pre>
+      <p>Dạng nhỏ nhất khả thi: đổi vai hai biến (<code>lo</code> không khả thi, <code>hi</code> khả thi), hai câu gán đổi chỗ, in <code>hi</code>. Khoảng dài 10<sup>9</sup> cần khoảng 30 lần lặp, 10<sup>18</sup> cần khoảng 60 lần. Tìm trên số thực: lặp cố định 100 lần, in bằng <code>fixed &lt;&lt; setprecision(9)</code>.</p>
+
+      <h3>4. Danh sách kiểm tra trước khi nộp</h3>
+      <ul>
+        <li>Đã chỉ ra tính đơn điệu bằng một câu lập luận ("không quá k đoạn" chứ không "đúng k đoạn"; "cnt(x) ≥ k" chứ không "= k").</li>
+        <li><b>Cận:</b> hai cận nằm chắc chắn ở hai phía điểm chuyển, tính từ ràng buộc của đề (đáp số có thể <span class="warn">lớn hơn mọi a<sub>i</sub></span>, tới 10<sup>18</sup>); cận là giá trị giả thì không bao giờ bị đem kiểm tra.</li>
+        <li><b>Vòng lặp:</b> <code>while (hi - lo &gt; 1)</code>, <code>mid = (lo + hi) / 2</code>; dạng lớn nhất in <code>lo</code>, dạng nhỏ nhất in <code>hi</code>, <span class="warn">không in mid</span>.</li>
+        <li><b>Hàm kiểm tra:</b> đúng phép so sánh của đề (≥ hay &gt;, ≤ hay &lt;); bỏ qua phần tử không cần xét (máy đã đủ nhanh, máy chưa khởi động); đã chạy tay ở ví dụ.</li>
+        <li><b>Tràn số:</b> mọi tổng, tích, điểm giữa đã tính ra giá trị lớn nhất; tích có thể vượt <code>long long</code> (khoảng 9.2·10<sup>18</sup>) thì so bằng phép chia trước khi nhân; tổng chỉ so với ngưỡng thì <b>dừng sớm</b>; biến <code>mid</code>, tham số và kiểu trả về của hàm đều <code>long long</code>.</li>
+        <li><b>Mảng:</b> khai báo toàn cục, đủ theo giới hạn lớn nhất của n.</li>
+      </ul>
+    </div>
+  </dialog>
+
+<dialog id="dlgHist">
+  <div class="dh"><h2>Kết quả đã lưu trên máy này</h2>
+    <span><button class="nut" id="hCsv">Tải .csv</button> <button class="nut" id="hClear">Xoá hết</button> <button class="nut dam" id="hClose">Đóng</button></span></div>
+  <div class="db"><p class="small" id="hNote"></p><div id="hBody"></div></div>
+</dialog>
+
+<script>
+/*DATA*/
+/* SỬA Ở ĐÂY (2): ngân hàng câu hỏi. Mỗi câu:
+   t    : loại câu (khoá của PART)          code: đoạn mã, viết String.raw`...` để giữ nguyên "\n" trong mã C++
+   q    : lời câu hỏi; dữ liệu vào viết giữa "Với input\n" và "\n" (trùng inp) thì trang tự tách thành khối Input
+   o    : đúng 4 đáp án, a: chỉ số đáp án đúng (0..3)        e: lời giải, KHÔNG nhắc "câu trước / câu N" (thứ tự bị trộn)
+   inp  : dữ liệu vào cho máy kiểm   got: (WA) chuỗi chương trình in ra   crash: true (RE) chương trình phải chết
+   skip : true khi là hành vi không xác định, máy kiểm không chạy được (lời câu hỏi phải nói "thường RE / có thể")
+   Câu KHÔNG có đoạn mã (lý thuyết): khai báo loại trong PART với noCode: true và bỏ trường code; trang ẩn khối mã,
+   dải câu hỏi chiếm cả hàng; máy kiểm không chạy câu loại này nhưng vẫn soát q, o, a, e. */
+/* Phần mã ẩn (truoc / sau) máy kiểm ghép vào khi chạy; trang không hiện. Lời câu hỏi nói rõ phần được ghép. */
+// Bài Nâng cấp máy
+const H_NC = String.raw`using ll = long long;
+ll n, B, a[200005], c[200005];
+`;
+const F_NC = String.raw`
+// Đủ B đồng để mọi máy có tốc độ ít nhất x không (so sánh bằng phép chia, không tràn)
+bool isEnough(ll x)
+{
+    ll rest = B;
+    for (int i = 1; i <= n; i++)
+        if (a[i] < x)
+        {
+            if (x - a[i] > rest / c[i])
+                return false;
+            rest = rest - (x - a[i]) * c[i];
+        }
+    return true;
+}
+`;
+const M_NC = String.raw`
+int main()
+{
+    cin >> n >> B;
+    for (int i = 1; i <= n; i++)
+        cin >> a[i] >> c[i];
+    ll lo = 1, hi = 2e18;
+    while (hi - lo > 1)
+    {
+        ll mid = (lo + hi) / 2;
+        if (isEnough(mid))
+            lo = mid;
+        else
+            hi = mid;
+    }
+    cout << lo;
+}`;
+// Bài Dây chuyền
+const H_SX = String.raw`using ll = long long;
+ll n, k, s[200005], t[200005];
+`;
+const F_SX = String.raw`
+// Đến thời điểm T đã làm xong ít nhất k sản phẩm chưa (dừng sớm, không tràn)
+bool enough(ll T)
+{
+    ll total = 0;
+    for (int i = 1; i <= n; i++)
+    {
+        if (T > s[i])
+            total = total + (T - s[i]) / t[i];
+        if (total >= k)
+            return true;
+    }
+    return false;
+}
+`;
+const M_SX = hi => String.raw`
+int main()
+{
+    cin >> n >> k;
+    for (int i = 1; i <= n; i++)
+        cin >> s[i] >> t[i];
+    ll lo = 0, hi = ${hi};
+    while (hi - lo > 1)
+    {
+        ll mid = (lo + hi) / 2;
+        if (enough(mid))
+            hi = mid;
+        else
+            lo = mid;
+    }
+    cout << hi;
+}`;
+// Bài Đọc sách
+const H_DS = String.raw`using ll = long long;
+ll n, D, a[200005];
+`;
+const F_DS = String.raw`
+// Số ngày cần để đọc hết khi mỗi ngày đọc tối đa x trang
+ll daysNeeded(ll x)
+{
+    ll days = 0;
+    for (int i = 1; i <= n; i++)
+        days = days + (a[i] + x - 1) / x;
+    return days;
+}
+`;
+// Bài Phát kẹo
+const H_PK = String.raw`int n, k;
+int a[200005];
+
+// Số phần x viên phát được từ các túi
+long long cntPart(int x)
+{
+    long long cnt = 0;
+    for (int i = 1; i <= n; i++)
+        cnt = cnt + a[i] / x;
+    return cnt;
+}
+`;
+const Q = [
+// ---------- Phần 1: lý thuyết (không có đoạn mã) ----------
+{t:"lt",
+ q:"Tìm kiếm nhị phân kết quả dùng được khi nào?",
+ o:["Khi ok(x) chỉ đổi giá trị đúng một lần khi x tăng dần","Khi dãy số trong dữ liệu vào đã được sắp xếp tăng dần","Khi đáp số chắc chắn không vượt quá giới hạn 10^9","Khi hàm kiểm tra ok(x) tính được bằng một công thức"], a:0,
+ e:"Điều kiện duy nhất là tính đơn điệu: x khả thi thì mọi giá trị nhỏ hơn (hoặc mọi giá trị lớn hơn) cũng khả thi, nên dãy ok(x) là một khối đúng rồi một khối sai (hoặc ngược lại). Dãy vào không cần sắp xếp (bài Phát kẹo không sắp xếp gì), đáp số có thể tới 10^18, và hàm kiểm tra thường là một vòng lặp O(n) chứ không phải công thức."},
+
+{t:"lt",
+ q:"Với x = 1, 2, 3, 4, 5, hàm kiểm tra cho ok(x) lần lượt là: đúng, đúng, đúng, sai, sai. Bài thuộc dạng nào, đáp số là bao nhiêu?",
+ o:["Dạng nhỏ nhất khả thi, đáp số là 4","Dạng nhỏ nhất khả thi, đáp số là 1","Dạng lớn nhất khả thi, đáp số là 3","Dạng lớn nhất khả thi, đáp số là 4"], a:2,
+ e:"Khối đúng đứng trước, khối sai đứng sau: x khả thi thì mọi giá trị nhỏ hơn cũng khả thi, đó là dạng lớn nhất khả thi. Đáp số là giá trị đúng cuối cùng, x = 3. Số 4 là giá trị sai đầu tiên, chính là hi khi vòng lặp dừng; số 1 là giá trị đúng đầu tiên, không phải đáp số của dạng này."},
+
+{t:"lt",
+ q:"Ở dạng nhỏ nhất khả thi, khuôn while (hi - lo > 1) luôn giữ điều gì về lo và hi, và khi vòng lặp dừng thì in biến nào?",
+ o:["lo khả thi, hi không khả thi; in lo","lo không khả thi, hi khả thi; in hi","lo không khả thi, hi khả thi; in lo","lo và hi đều khả thi; in mid lần cuối"], a:1,
+ e:"Dạng nhỏ nhất khả thi có dãy ok là sai … sai đúng … đúng. Khuôn giữ lo ở khối sai, hi ở khối đúng; vòng lặp dừng khi hi = lo + 1, lúc ấy hi là giá trị đúng đầu tiên nên in hi. lo là giá trị sai cuối cùng; mid của lần lặp cuối có thể rơi vào khối sai, in mid là lỗi hay gặp."},
+
+{t:"lt",
+ q:"Lúc bắt đầu, hi - lo = 10^9. Khuôn while (hi - lo > 1) chạy nhiều nhất khoảng bao nhiêu lần lặp?",
+ o:["Khoảng 9 lần lặp","Khoảng 5·10^8 lần","Khoảng 31 600 lần","Khoảng 30 lần lặp"], a:3,
+ e:"Mỗi lần lặp, độ dài hi - lo giảm còn khoảng một nửa. Cần 2^t ≥ 10^9; 2^29 = 536 870 912 còn nhỏ hơn, 2^30 = 1 073 741 824 đã đủ, nên nhiều nhất 30 lần. Số 9 là log cơ số 10; 31 600 là căn bậc hai của 10^9; 5·10^8 là chỉ chia đôi một lần rồi thử hết."},
+
+{t:"lt",
+ q:"Đề cho n = 2·10^5, đáp số tới 10^9. Mỗi lần kiểm tra ok(x) duyệt hết dãy một lượt. Tìm kiếm nhị phân kết quả cần tổng cộng khoảng bao nhiêu phép tính, có kịp trong 1 giây không (máy làm được khoảng 10^8 phép mỗi giây)?",
+ o:["Khoảng 6·10^6 phép, kịp","Khoảng 2·10^14 phép, không kịp","Khoảng 4·10^10 phép, không kịp","Khoảng 2·10^5 phép, kịp"], a:0,
+ e:"Khoảng giá trị dài 10^9 nên có khoảng 30 lần kiểm tra; mỗi lần 2·10^5 phép, tổng 30 · 2·10^5 = 6·10^6, nhỏ hơn 10^8 rất nhiều. 2·10^14 là thử mọi x từ 1 tới 10^9; 4·10^10 là n^2; 2·10^5 là quên nhân với số lần kiểm tra: độ phức tạp là O(n · log(hi - lo))."},
+
+{t:"lt",
+ q:"Bài Phát kẹo (tìm x lớn nhất, mỗi bạn nhận đúng x viên từ cùng một túi) dùng khuôn với lo = 0 và hi = max a + 1. Vì sao hi là max a + 1?",
+ o:["Để không bao giờ phải chia cho 0 khi mid bằng max a","Vì khi chỉ có k = 1 bạn thì đáp số đúng bằng max a + 1","Vì max a + 1 chắc chắn không khả thi, max a thì chưa chắc","Để vòng lặp chạy thêm một lần nữa, chắc chắn xét tới max a"], a:2,
+ e:"Khuôn dạng lớn nhất cần hi chắc chắn không khả thi: không túi nào có max a + 1 viên. Đặt hi = max a là sai khi max a khả thi (k = 1: túi lớn nhất phát trọn cho một bạn), đáp số max a bị bỏ mất. Khi k = 1 đáp số là max a chứ không phải max a + 1; mid không bao giờ bằng 0 vì lo < mid; khuôn không kiểm tra hi ban đầu, nên lí do là đúng phía, không phải chạy thêm."},
+
+{t:"lt",
+ q:"Bài Chia đoạn: hàm cnt(x) cho số đoạn ít nhất khi cắt tham lam, tổng mỗi đoạn không quá x. Đề đòi chia thành đúng k đoạn. Điều kiện khả thi nên viết là gì?",
+ o:["cnt(x) == k, vì đề bài đòi chia thành đúng k đoạn","cnt(x) <= k, vì ít đoạn hơn thì tách thêm được","cnt(x) >= k, vì cần có ít nhất k đoạn","== hay <= đều được, đáp số như nhau"], a:1,
+ e:"Với a = (4, 1, 6, 3, 5, 2), k = 3: cnt(8) = 4, cnt(9) = 3, cnt(11) = 2. Điều kiện cnt(x) == k cho sai, đúng, sai: đổi giá trị hai lần, không đơn điệu, khuôn có thể đi nhầm nửa. Điều kiện cnt(x) <= k cho sai, đúng, đúng. Khi k ≤ n, chia được ít hơn k đoạn thì tách tiếp một đoạn dài ít nhất 2 cho tới khi đủ đúng k đoạn. cnt(x) >= k thì đúng với x nhỏ, sai với x lớn: ngược chiều."},
+
+{t:"lt",
+ q:"Tập gồm sáu số 3, 5, 5, 7, 7, 9. Gọi cnt(x) là số phần tử không quá x. Số nhỏ thứ k là x nhỏ nhất có cnt(x) ≥ k. Vì sao điều kiện là ≥ k mà không phải = k?",
+ o:["Viết = k cũng đúng, chỉ chạy chậm hơn một chút","Vì cnt(x) có thể giảm đi khi x tăng lên","Để đáp số luôn lớn hơn mọi phần tử của tập","Vì có thể không có x nào cho cnt(x) = k"], a:3,
+ e:"Hai số 7 làm cnt nhảy từ cnt(6) = 3 lên cnt(7) = 5, nên với k = 4 không có x nào cho cnt(x) = 4. Điều kiện cnt(x) ≥ k đơn điệu (cnt không giảm khi x tăng), và x nhỏ nhất có cnt(x) ≥ 4 là 7, đúng là số đứng thứ tư. Đáp số luôn là một phần tử của tập, không lớn hơn mọi phần tử."},
+
+{t:"lt",
+ q:"Kiểm tra ok(d): có đặt được k trạm trên các điểm đã sắp tăng, hai trạm cách nhau ít nhất d không? Cách làm: đặt trạm ở điểm đầu tiên, rồi mỗi lần đặt ở điểm sớm nhất cách trạm vừa đặt ít nhất d. Vì sao cách đặt này không bị thiệt?",
+ o:["Trạm thứ j của nó không nằm bên phải trạm thứ j của mọi cách khác","Hai trạm liền nhau của nó luôn cách nhau đúng bằng d","Các điểm đã sắp xếp nên mọi cách đặt hợp lệ đều được số trạm như nhau","Đặt sớm thì càng về cuối càng có nhiều điểm để chọn hơn"], a:0,
+ e:"Chứng minh bằng quy nạp: trạm đầu của tham lam là điểm nhỏ nhất. Nếu trạm thứ j của tham lam không nằm bên phải trạm thứ j của một cách hợp lệ bất kì, thì trạm thứ j + 1 của cách kia cách trạm tham lam ít nhất d, nên tham lam còn đặt được trạm thứ j + 1 và không nằm bên phải nó. Khoảng cách chỉ cần ít nhất d, không nhất thiết bằng d; các cách đặt khác nhau có thể đặt được số trạm khác nhau."},
+
+{t:"lt",
+ q:"Tìm trên số thực, khoảng ban đầu dài 10^6, cần sai số không quá 10^-6. Cần ít nhất bao nhiêu lần lặp, và vì sao nên lặp cố định số lần thay vì viết while (hi - lo > 1e-9)?",
+ o:["20 lần; vòng while chạy chậm hơn vòng lặp cố định","12 lần; vòng while cho sai số lớn hơn 10^-6","40 lần; vòng while có thể không bao giờ dừng","10^12 lần; vòng while tốn quá nhiều bộ nhớ"], a:2,
+ e:"Sau t lần lặp khoảng còn 10^6 / 2^t; cần 2^t ≥ 10^12. 2^39 ≈ 5.5·10^11 chưa đủ, 2^40 ≈ 1.1·10^12 đủ (20 lần chỉ đưa khoảng về cỡ 1). Kiểu double chỉ giữ khoảng 16 chữ số có nghĩa: ở cỡ 10^12 hai số double liền nhau cách nhau khoảng 10^-4, nên hi - lo > 1e-9 không bao giờ sai và vòng lặp chạy mãi. Lặp cố định 100 lần vừa đủ chính xác vừa chắc chắn dừng."},
+
+
+// ---------- Phần 2: chương trình in ra gì ----------
+{t:"out", code:String.raw`using ll = long long;
+ll n, B, a[200005], c[200005];
+
+bool isEnough(ll x)
+{
+    ll cost = 0;
+    for (int i = 1; i <= n; i++)
+        cost = cost + (x - a[i]) * c[i];
+    return cost <= B;
+}`, sau:M_NC,
+ q:"Bài Nâng cấp máy: máy i có tốc độ a_i, nâng thêm 1 đơn vị tốn c_i đồng, có B đồng; cần làm cho máy chậm nhất nhanh nhất có thể; in tốc độ của máy chậm nhất sau khi nâng. Hàm bên cạnh được ghép vào khuôn dạng lớn nhất khả thi (lo = 1, hi = 2·10^18, in lo). Với input\n2 3\n10 1\n1 1\nchương trình in ra gì?",
+ inp:"2 3\n10 1\n1 1\n",
+ o:["4","7","10","5"], a:1,
+ e:"Máy tốc độ 10 đã nhanh hơn x nhưng vẫn bị cộng (x − 10) · 1 < 0, phần âm bù vào chi phí máy kia: chi phí thành (x − 10) + (x − 1) = 2x − 11 ≤ 3, nên in 7. Đáp số đúng là 4 (nâng máy tốc độ 1 lên 4 hết 3 đồng). Sửa: chỉ cộng khi a[i] < x."},
+
+{t:"out", code:String.raw`using ll = long long;
+ll n, k, s[200005], t[200005];
+
+bool enough(ll T)
+{
+    ll total = 0;
+    for (int i = 1; i <= n; i++)
+    {
+        total = total + (T - s[i]) / t[i];
+        if (total >= k)
+            return true;
+    }
+    return false;
+}`, sau:M_SX("2e18"),
+ q:"Bài Dây chuyền: máy i khởi động xong ở thời điểm s_i, sau đó cứ t_i phút làm xong một sản phẩm; tìm thời điểm sớm nhất có đủ k sản phẩm. Hàm bên cạnh được ghép vào khuôn dạng nhỏ nhất khả thi (lo = 0, hi = 2·10^18, in hi). Với input\n2 2\n10 1\n0 3\nchương trình in ra gì?",
+ inp:"2 2\n10 1\n0 3\n",
+ o:["6","11","3","9"], a:3,
+ e:"Khi T < 10, máy thứ nhất chưa khởi động xong nhưng (T − 10) / 1 âm vẫn được cộng. Tổng là (T − 10) + T / 3: T = 8 cho 0, T = 9 cho 2, nên in 9. Đáp số đúng là 6 (máy thứ hai xong ở phút 3 và 6). Sửa: chỉ cộng khi T > s[i]."},
+
+{t:"out", code:String.raw`int main()
+{
+    cin >> n >> D;
+    for (int i = 1; i <= n; i++)
+        cin >> a[i];
+    ll lo = 0, hi = 1000000000, mid = 0;
+    while (hi - lo > 1)
+    {
+        mid = (lo + hi) / 2;
+        if (daysNeeded(mid) <= D)
+            hi = mid;
+        else
+            lo = mid;
+    }
+    cout << mid;
+}`, truoc:H_DS + F_DS,
+ q:"Bài Đọc sách: chương i dài a_i trang, mỗi ngày đọc không quá x trang và chỉ trong một chương; tìm x nhỏ nhất để đọc hết trong không quá D ngày. Ghép sẵn hàm daysNeeded(x) viết đúng: số ngày cần khi mỗi ngày đọc tối đa x trang. Với input\n2 2\n3 7\nchương trình in ra gì?",
+ inp:"2 2\n3 7\n",
+ o:["6","7","5","3"], a:0,
+ e:"Vòng lặp dừng với lo = 6 (cần 3 ngày, quá 2) và hi = 7 (cần 2 ngày). Biến mid giữ giá trị của lần lặp cuối, ở đây là 6. Dạng nhỏ nhất khả thi phải in hi, đáp số là 7."},
+
+{t:"out", code:String.raw`using ll = long long;
+ll n, D, a[200005];
+
+bool check(ll x)
+{
+    ll days = 0;
+    for (int i = 1; i <= n; i++)
+        days = days + (a[i] + x - 1) / x;
+    return days >= D;
+}`, sau:String.raw`
+int main()
+{
+    cin >> n >> D;
+    for (int i = 1; i <= n; i++)
+        cin >> a[i];
+    ll lo = 1, hi = 1000000000;
+    while (hi - lo > 1)
+    {
+        ll mid = (lo + hi) / 2;
+        if (check(mid))
+            lo = mid;
+        else
+            hi = mid;
+    }
+    cout << lo;
+}`,
+ q:"Bài Đọc sách: tìm x nhỏ nhất để đọc hết trong không quá D ngày (mỗi ngày không quá x trang, chỉ trong một chương). Hàm bên cạnh được ghép vào khuôn dạng lớn nhất khả thi (lo = 1, hi = 10^9, in lo). Với input\n2 3\n3 5\nchương trình in ra gì?",
+ inp:"2 3\n3 5\n",
+ o:["3","5","4","8"], a:2,
+ e:"Số ngày cần: x = 3 và x = 4 đều là 3 ngày, x = 5 là 2 ngày. Hàm check hỏi ngược chiều (days ≥ D) rồi tìm x lớn nhất, được 4. Đề hỏi x nhỏ nhất có days ≤ D, đáp số là 3. Sửa: return days <= D; và dùng khuôn dạng nhỏ nhất, in hi."},
+
+{t:"out", code:String.raw`using ll = long long;
+ll n, k, a[200005];
+
+int countSegments(ll x)
+{
+    int cnt = 1;
+    ll sum = 0;
+    for (int i = 1; i <= n; i++)
+    {
+        if (sum + a[i] > x)
+        {
+            cnt++;
+            sum = 0;
+        }
+        sum = sum + a[i];
+    }
+    return cnt;
+}`, sau:String.raw`
+int main()
+{
+    cin >> n >> k;
+    ll total = 0;
+    for (int i = 1; i <= n; i++)
+    {
+        cin >> a[i];
+        total = total + a[i];
+    }
+    ll lo = 0, hi = total;
+    while (hi - lo > 1)
+    {
+        ll mid = (lo + hi) / 2;
+        if (countSegments(mid) <= k)
+            hi = mid;
+        else
+            lo = mid;
+    }
+    cout << hi;
+}`,
+ q:"Bài Chia đoạn: chia dãy thành đúng k đoạn liên tiếp sao cho tổng lớn nhất của một đoạn là nhỏ nhất. Hàm bên cạnh được ghép vào khuôn dạng nhỏ nhất khả thi (lo = 0, hi = tổng cả dãy, khả thi khi countSegments(mid) <= k, in hi). Với input\n3 2\n4 1 6\nchương trình in ra gì?",
+ inp:"3 2\n4 1 6\n",
+ o:["6","5","11","4"], a:1,
+ e:"Với x = 5: đoạn (4, 1) tổng 5, rồi số 6 mở đoạn mới dù 6 > 5. Hàm đếm 2 đoạn, coi x = 5 khả thi, nên in 5. Đoạn chứa số 6 có tổng ít nhất 6, đáp số đúng là 6. Sửa: gặp a[i] > x thì trả về k + 1 (không khả thi), hoặc chọn lo = max a − 1."},
+
+{t:"out", code:String.raw`int main()
+{
+    cin >> n >> B;
+    for (int i = 1; i <= n; i++)
+        cin >> a[i];
+    for (int i = 1; i <= n; i++)
+        cin >> c[i];
+    ll lo = 1, hi = 2e18;
+    while (hi - lo > 1)
+    {
+        ll mid = (lo + hi) / 2;
+        if (isEnough(mid))
+            lo = mid;
+        else
+            hi = mid;
+    }
+    cout << lo;
+}`, truoc:H_NC + F_NC,
+ q:"Bài Nâng cấp máy: dòng đầu là n, B; mỗi dòng trong n dòng sau gồm hai số a_i, c_i. Ghép sẵn hàm isEnough(x) viết đúng: B đồng có đủ nâng mọi máy lên tốc độ ít nhất x không. Với input\n2 5\n4 1\n6 2\nchương trình in ra gì?",
+ inp:"2 5\n4 1\n6 2\n",
+ o:["7","4","6","3"], a:3,
+ e:"Chương trình đọc n số đầu vào a rồi mới đọc n số vào c, nên được a = (4, 1), c = (6, 2) thay vì a = (4, 6), c = (1, 2). Với dữ liệu sai ấy, x = 3 tốn 4 đồng, x = 4 tốn 6 đồng, nên in 3. Đáp số đúng là 7. Đề cho từng cặp trên một dòng thì đọc cin >> a[i] >> c[i] trong cùng một vòng lặp."},
+
+// ---------- Phần 3: vì sao WA ----------
+{t:"wa", code:String.raw`using ll = long long;
+ll n, B, a[200005], c[200005];
+
+bool isEnough(ll x)
+{
+    ll cost = 0;
+    for (int i = 1; i <= n; i++)
+        if (a[i] < x)
+            cost = cost + (x - a[i]) * c[i];
+    return cost <= B;
+}`, sau:M_NC,
+ q:"Bài Nâng cấp máy (0 ≤ B ≤ 10^18; 1 ≤ a_i, c_i ≤ 10^9). Hàm bên cạnh được ghép vào khuôn dạng lớn nhất khả thi (lo = 1, hi = 2·10^18, in lo). Với input\n1 1000000000000000000\n1 1000000000\nđáp số đúng là 1000000001 nhưng chương trình in 1633991875355597307. Vì sao WA?",
+ inp:"1 1000000000000000000\n1 1000000000\n", got:"1633991875355597307",
+ o:["Tích (x − a[i]) · c[i] vượt long long nên bị tràn số","Cận hi = 2·10^18 nhỏ hơn đáp số nên đáp số bị bỏ","Máy có a[i] ≥ x bị bỏ qua nên chi phí tính thiếu","Dạng lớn nhất phải in hi chứ không phải in lo"], a:0,
+ e:"Lần lặp đầu mid = 10^18, tích (mid − 1) · 10^9 khoảng 10^27, vượt xa giới hạn khoảng 9.2·10^18 của long long nên ra số sai. So sánh bằng phép chia: c · d > R khi và chỉ khi d > R / c (chia nguyên); xét trước, khi qua được thì tích không vượt R. Cận 2·10^18 lớn hơn mọi đáp số; bỏ qua máy đã đủ nhanh là đúng vì chúng không tốn tiền; dạng lớn nhất in lo."},
+
+{t:"wa", code:String.raw`using ll = long long;
+ll n, B, a[200005], c[200005];
+
+bool isEnough(ll x)
+{
+    ll sum = 0;
+    for (int i = 1; i <= n; i++)
+        if (a[i] < x)
+        {
+            ll cost = (x - a[i]) * c[i];
+            if (cost > B - sum)
+                return false;
+            sum = sum + cost;
+        }
+    return true;
+}`, sau:M_NC,
+ q:"Bài Nâng cấp máy (0 ≤ B ≤ 10^18; 1 ≤ a_i, c_i ≤ 10^9). Hàm bên cạnh được ghép vào khuôn dạng lớn nhất khả thi (lo = 1, hi = 2·10^18, in lo). Với input\n1 1000000000000000000\n5 1000000000\nđáp số đúng là 1000000005 nhưng chương trình in 1633991875355597311. Hàm đã so với B − sum, vì sao vẫn WA?",
+ inp:"1 1000000000000000000\n5 1000000000\n", got:"1633991875355597311",
+ o:["B − sum có thể âm nên phép so sánh bị sai","Phải so cost >= B − sum thay cho cost > B − sum","Tích đã tràn trước khi đem so với B − sum","Biến sum cộng dồn nhiều máy nên bị tràn số"], a:2,
+ e:"So sánh chỉ cứu được khi chính nó không tràn. Ở đây cost tràn ngay lúc nhân (mid cỡ 10^18 nhân 10^9). B − sum không âm, vì sum chỉ được cộng khi cost ≤ B − sum. Viết: if (x - a[i] > (B - sum) / c[i]) return false; rồi mới nhân và cộng. Biến sum luôn ≤ B nên không tràn; cost đúng bằng B − sum vẫn đủ tiền, nên điều kiện > là đúng."},
+
+{t:"wa", code:String.raw`int main()
+{
+    cin >> n >> B;
+    for (int i = 1; i <= n; i++)
+        cin >> a[i] >> c[i];
+    ll lo = 1, hi = 1000000000;
+    while (hi - lo > 1)
+    {
+        ll mid = (lo + hi) / 2;
+        if (isEnough(mid))
+            lo = mid;
+        else
+            hi = mid;
+    }
+    cout << lo;
+}`, truoc:H_NC + F_NC,
+ q:"Bài Nâng cấp máy (0 ≤ B ≤ 10^18; 1 ≤ a_i, c_i ≤ 10^9). Ghép sẵn hàm isEnough(x) viết đúng. Với input\n1 5000\n999999999 1\nđáp số đúng là 1000004999 nhưng chương trình in 999999999. Vì sao WA?",
+ inp:"1 5000\n999999999 1\n", got:"999999999",
+ o:["Phải bắt đầu từ lo = 0 thì mới xét được mọi giá trị x","Cận hi = 10^9 quá nhỏ: đáp số có thể tới min a + B","Dạng lớn nhất khả thi phải in hi thay cho lo","Phải dùng while (lo <= hi) mới xét được biên hi"], a:1,
+ e:"a_i ≤ 10^9 là tốc độ TRƯỚC khi nâng. Có B đồng thì máy chậm nhất nâng được tới min a + B, đáp số tới khoảng 10^18. Khuôn coi hi = 10^9 là không khả thi nên không bao giờ vượt qua nó. Cận đúng: hi = min a + B + 1, vì riêng máy chậm nhất đã cần ít nhất B + 1 đồng. Đổi lo, đổi biến in hay đổi kiểu vòng lặp đều không cứu được, vì đáp số nằm ngoài đoạn [lo, hi]."},
+
+{t:"wa", code:String.raw`int main()
+{
+    cin >> n >> k;
+    int maxA = 0;
+    for (int i = 1; i <= n; i++)
+    {
+        cin >> a[i];
+        maxA = max(maxA, a[i]);
+    }
+    int lo = 0, hi = maxA;
+    while (hi - lo > 1)
+    {
+        int mid = (lo + hi) / 2;
+        if (cntPart(mid) >= k)
+            lo = mid;
+        else
+            hi = mid;
+    }
+    cout << lo;
+}`, truoc:H_PK,
+ q:"Bài Phát kẹo: n túi, túi i có a_i viên, chia cho k bạn, mỗi bạn đúng x viên lấy từ cùng một túi; tìm x lớn nhất. Ghép sẵn hàm cntPart(x) viết đúng: số phần x viên phát được. Với input\n2 1\n7 3\nđáp số đúng là 7 nhưng chương trình in 6. Vì sao WA?",
+ inp:"2 1\n7 3\n", got:"6",
+ o:["lo = 0 làm phép chia a[i] / x chia cho 0","Hàm kiểm tra phải là cntPart(mid) > k chứ không ≥ k","Tổng cnt bị tràn số khi các túi có nhiều kẹo","hi = max a có thể khả thi nên đáp số bị bỏ"], a:3,
+ e:"Dạng lớn nhất cần hi chắc chắn không khả thi. Với k = 1, túi 7 viên phát trọn cho một bạn nên x = 7 = max a khả thi, nhưng khuôn không kiểm tra hi ban đầu và dừng ở lo = 6. Đặt hi = max a + 1: không túi nào đủ chừng ấy viên. lo = 0 không bao giờ bị đem kiểm tra nên không chia cho 0. Điều kiện > k sai đề (phát đủ k bạn là ≥ k); tổng cnt dùng long long, không tràn."},
+
+{t:"wa", code:String.raw`int main()
+{
+    cin >> n >> k;
+    for (int i = 1; i <= n; i++)
+        cin >> s[i] >> t[i];
+    ll lo = 0, hi = 2000000000000;
+    while (hi - lo > 1)
+    {
+        ll mid = (lo + hi) / 2;
+        if (enough(mid))
+            hi = mid;
+        else
+            lo = mid;
+    }
+    cout << hi;
+}`, truoc:H_SX + F_SX,
+ q:"Bài Dây chuyền (1 ≤ k ≤ 10^9; 0 ≤ s_i ≤ 10^9; 1 ≤ t_i ≤ 10^9). Ghép sẵn hàm enough(T) viết đúng. Với input\n1 1000000000\n0 1000000000\nđáp số đúng là 1000000000000000000 nhưng chương trình in 2000000000000. Vì sao WA?",
+ inp:"1 1000000000\n0 1000000000\n", got:"2000000000000",
+ o:["Cận hi = 2·10^12 nhỏ hơn đáp số 10^18","Phép chia (T − s[i]) / t[i] phải làm tròn lên","Dòng dừng sớm làm hàm enough trả lời quá sớm","Phải bắt đầu từ lo = 1 vì thời điểm 0 vô nghĩa"], a:0,
+ e:"Đặt cận theo cảm giác thật lớn chưa đủ: máy làm một sản phẩm mất 10^9 phút, làm 10^9 sản phẩm mất 10^18 phút. Mọi mid đều không khả thi, hi không đổi và chương trình in hi ban đầu. Riêng máy i đã làm đủ k sản phẩm ở thời điểm s_i + k·t_i, nên hi = min(s_i + k·t_i) chắc chắn khả thi. Chia làm tròn xuống là đúng (sản phẩm chưa xong thì chưa tính); dừng sớm chỉ trả lời đúng khi đã đủ k; lo = 0 là giá trị giả, không bị đem kiểm tra."},
+
+{t:"wa", code:String.raw`using ll = long long;
+ll n, k, s[200005], t[200005];
+
+bool enough(ll T)
+{
+    ll total = 0;
+    for (int i = 1; i <= n; i++)
+        total = total + max(0LL, T - s[i]) / t[i];
+    return total >= k;
+}`, sau:M_SX("4000000000000000000"),
+ q:"Bài Dây chuyền. Hàm bên cạnh được ghép vào khuôn dạng nhỏ nhất khả thi (lo = 0, hi = 4·10^18, in hi). Với input\n5 5\n0 1\n0 1\n0 1\n0 1\n0 1\nđáp số đúng là 1 nhưng chương trình in 3689348814741910325. Vì sao WA?",
+ inp:"5 5\n0 1\n0 1\n0 1\n0 1\n0 1\n", got:"3689348814741910325",
+ o:["max(0LL, T − s[i]) làm mất sản phẩm của máy","Cận hi = 4·10^18 vẫn nhỏ hơn đáp số","Không dừng sớm nên tổng vượt long long","Phép chia (T − s[i]) / t[i] phải làm tròn lên"], a:2,
+ e:"Lần lặp đầu mỗi máy làm 2·10^18 sản phẩm, tổng 10^19 vượt khoảng 9.2·10^18 nên thành số âm và mid bị coi là không khả thi. Hàm chỉ cần biết tổng đã đạt k chưa, nên dừng ngay khi tổng ≥ k: tổng không vượt k cộng một số hạng, không tràn, lại chạy nhanh hơn. max(0LL, …) đúng: máy chưa khởi động xong chưa làm được sản phẩm nào; hi = 4·10^18 lớn hơn đáp số 1; chia làm tròn xuống là đúng."},
+
+{t:"wa", code:String.raw`int solve()
+{
+    ll lo = 1, hi = 2e18;
+    while (hi - lo > 1)
+    {
+        ll mid = (lo + hi) / 2;
+        if (isEnough(mid))
+            lo = mid;
+        else
+            hi = mid;
+    }
+    return lo;
+}
+
+int main()
+{
+    cin >> n >> B;
+    for (int i = 1; i <= n; i++)
+        cin >> a[i] >> c[i];
+    cout << solve();
+}`, truoc:H_NC + F_NC,
+ q:"Bài Nâng cấp máy. Ghép sẵn hàm isEnough(x) viết đúng. Với input\n1 5000000000\n1 1\nđáp số đúng là 5000000001 nhưng chương trình in 705032705. Vì sao WA?",
+ inp:"1 5000000000\n1 1\n", got:"705032705",
+ o:["Cận hi = 2·10^18 làm phép cộng lo + hi bị tràn","Hàm solve trả về int nên đáp số bị cắt","B = 5·10^9 vượt int nên cin đọc sai","Cận lo = 1 không khả thi nên in sai"], a:1,
+ e:"Trong solve mọi biến đều là long long và lo tìm đúng 5000000001, nhưng return lo đổi sang kiểu int nên bị cắt còn 5000000001 − 2^32. Khi đáp số có thể vượt 2.1·10^9, kiểu trả về, tham số hàm kiểm tra, biến mid đều phải là long long. lo + hi tối đa khoảng 4·10^18, chưa tràn. B khai báo long long nên đọc đúng; lo = 1 khả thi vì mọi máy đã có tốc độ ít nhất 1."},
+
+{t:"wa", code:String.raw`using ll = long long;
+ll n, k, s[200005], t[200005];
+
+bool enough(ll T)
+{
+    ll total = 0;
+    for (int i = 1; i <= n; i++)
+    {
+        if (T > s[i])
+            total = total + T / t[i] - s[i] / t[i];
+        if (total >= k)
+            return true;
+    }
+    return false;
+}`, sau:M_SX("2e18"),
+ q:"Bài Dây chuyền: máy i khởi động xong ở thời điểm s_i, sau đó cứ t_i phút làm xong một sản phẩm. Hàm bên cạnh được ghép vào khuôn dạng nhỏ nhất khả thi (lo = 0, hi = 2·10^18, in hi). Với input\n1 1\n1 2\nđáp số đúng là 3 nhưng chương trình in 2. Vì sao WA?",
+ inp:"1 1\n1 2\n", got:"2",
+ o:["Điều kiện T > s[i] phải viết là T >= s[i]","Dạng nhỏ nhất khả thi phải in lo chứ không phải in hi","Cận hi = 2·10^18 vẫn quá nhỏ với bài này","T / t − s / t lớn hơn (T − s) / t khi chia nguyên"], a:3,
+ e:"Máy khởi động xong ở phút 1, sản phẩm đầu xong ở phút 3. Đến T = 2 máy mới làm được 1 phút: (2 − 1) / 2 = 0; nhưng 2 / 2 − 1 / 2 = 1 − 0 = 1, vì phép chia nguyên làm tròn từng số hạng riêng. Đổi sang T >= s[i] không thay đổi gì: khi T = s[i] số sản phẩm là 0. Dạng nhỏ nhất in hi là đúng; hi = 2·10^18 lớn hơn mọi đáp số."},
+
+{t:"wa", code:String.raw`using ll = long long;
+ll n, B, a[200005], c[200005];
+
+bool isEnough(ll x)
+{
+    ll rest = B;
+    for (int i = 1; i <= n; i++)
+    {
+        if (x < a[i])
+            return false;
+        if (x - a[i] > rest / c[i])
+            return false;
+        rest = rest - (x - a[i]) * c[i];
+    }
+    return true;
+}`, sau:M_NC,
+ q:"Bài Nâng cấp máy: cần làm cho máy chậm nhất nhanh nhất có thể; in tốc độ của máy chậm nhất sau khi nâng. Hàm bên cạnh được ghép vào khuôn dạng lớn nhất khả thi (lo = 1, hi = 2·10^18, in lo). Với input\n2 3\n10 1\n1 1\nđáp số đúng là 4 nhưng chương trình in 1. Vì sao WA?",
+ inp:"2 3\n10 1\n1 1\n", got:"1",
+ o:["Máy nhanh hơn x bị coi là x không khả thi","Cận lo = 1 nhỏ hơn mọi tốc độ nên không khả thi","Phép chia rest / c[i] làm tròn xuống nên thiếu tiền","Biến rest bị trừ thành số âm sau vài máy"], a:0,
+ e:"Máy tốc độ 10 đã nhanh hơn mọi x nhỏ hơn 10, không cần nâng, đáng lẽ bỏ qua (continue); hàm lại trả về false nên mọi x đều bị coi là không khả thi và chương trình in lo = 1. Sửa: if (x <= a[i]) continue;. lo = 1 khả thi vì mọi máy đã có tốc độ ít nhất 1; phép chia làm tròn xuống là đúng (d > R / c nguyên ⇔ c · d > R); rest chỉ bị trừ khi tích không vượt rest nên không âm."},
+
+// ---------- Phần 4: vì sao chạy mãi, quá giờ hoặc RE ----------
+{t:"re", code:String.raw`int main()
+{
+    cin >> n >> D;
+    for (int i = 1; i <= n; i++)
+        cin >> a[i];
+    ll lo = 0, hi = 1000000000, ans = 0;
+    while (lo <= hi)
+    {
+        ll mid = (lo + hi) / 2;
+        if (daysNeeded(mid) <= D)
+        {
+            ans = mid;
+            hi = mid - 1;
+        }
+        else
+            lo = mid + 1;
+    }
+    cout << ans;
+}`, truoc:H_DS + F_DS,
+ q:"Bài Đọc sách. Ghép sẵn hàm daysNeeded(x) tính (a[i] + x − 1) / x cho từng chương rồi cộng lại. Với input\n1 5\n3\nchương trình bị Runtime Error. Nguyên nhân là gì?",
+ inp:"1 5\n3\n", crash:true,
+ o:["Mảng a khai báo quá nhỏ so với n","Biến days bị tràn số khi x nhỏ","mid giảm tới 0 nên phép chia cho 0","Vòng lặp không dừng vì hi không giảm"], a:2,
+ e:"Cách viết while (lo <= hi) đem mọi giá trị trong [lo, hi] đi kiểm tra, kể cả lo = 0, nên lo phải là giá trị có nghĩa (x = 1). Ở khuôn while (hi - lo > 1), lo = 0 là giá trị giả, không bao giờ bị đem kiểm tra. Mảng và biến days đủ lớn cho đề; hi có giảm (hi = mid − 1) nên vòng lặp không đứng yên."},
+
+{t:"re", code:String.raw`int main()
+{
+    cin >> n >> k;
+    ll lo = 0, hi = 2e18;
+    for (int i = 1; i <= n; i++)
+    {
+        cin >> s[i] >> t[i];
+        hi = min(hi, s[i] + k * t[i]);
+    }
+    while (hi - lo > 1)
+    {
+        ll mid = lo / 2 + hi / 2;
+        if (enough(mid))
+            hi = mid;
+        else
+            lo = mid;
+    }
+    cout << hi;
+}`, truoc:H_SX + F_SX,
+ q:"Bài Dây chuyền. Ghép sẵn hàm enough(T) viết đúng. Với input\n1 1\n1 2\nchương trình chạy mãi không dừng (quá giờ). Nguyên nhân là gì?",
+ inp:"1 1\n1 2\n", crash:true,
+ o:["Cận hi = s + k·t bị tràn long long","mid = lo / 2 + hi / 2 có thể bằng lo","Hàm enough dừng sớm nên trả lời sai","Phép chia (T − s[i]) / t[i] chia cho 0"], a:1,
+ e:"Chia riêng hai số lẻ làm mất hai nửa đơn vị, nên mid có thể bằng lo, không còn nằm hẳn giữa hai biến. Với mid = (lo + hi) / 2 và hi − lo ≥ 2 thì luôn có lo < mid < hi. Ở đây hi không quá khoảng 10^18 nên lo + hi không tràn. Hàm enough viết đúng; t_i ≥ 1 nên không chia cho 0."},
+
+{t:"re", code:String.raw`int main()
+{
+    cin >> n >> B;
+    ll minA = 2000000000;
+    for (int i = 1; i <= n; i++)
+    {
+        cin >> a[i] >> c[i];
+        minA = min(minA, a[i]);
+    }
+    ll x = minA;
+    while (isEnough(x + 1))
+        x++;
+    cout << x;
+}`, truoc:H_NC + F_NC,
+ q:"Bài Nâng cấp máy (0 ≤ B ≤ 10^18). Ghép sẵn hàm isEnough(x) viết đúng. Với input\n1 1000000000000000000\n1 1\nchương trình bị quá giờ. Nguyên nhân là gì?",
+ inp:"1 1000000000000000000\n1 1\n", crash:true,
+ o:["Hàm isEnough có một vòng lặp vô hạn","Biến x tràn long long nên không dừng","Phép chia rest / c[i] chạy quá chậm","Phải tăng x khoảng 10^18 lần"], a:3,
+ e:"Mỗi lần kiểm tra rất nhanh, nhưng 10^18 lần thì với 10^8 phép mỗi giây cũng cần hàng trăm năm. Khoảng dài 10^18 chỉ cần khoảng 60 lần kiểm tra vì 2^60 ≈ 1.15·10^18. Biến x chỉ tới 10^18 + 1, chưa tràn long long. Hàm isEnough chỉ lặp n lần, phép chia chạy rất nhanh."},
+
+{t:"re", code:String.raw`using ll = long long;
+ll n, D, a[100005];
+
+int main()
+{
+    cin >> n >> D;
+    for (int i = 1; i <= n; i++)
+        cin >> a[i];
+    ll lo = 0, hi = 1000000000;
+    while (hi - lo > 1)
+    {
+        ll mid = (lo + hi) / 2, days = 0;
+        for (int i = 1; i <= n; i++)
+            days = days + (a[i] + mid - 1) / mid;
+        if (days <= D)
+            hi = mid;
+        else
+            lo = mid;
+    }
+    cout << hi;
+}`,
+ q:"Bài Đọc sách, đề cho 1 ≤ n ≤ 2·10^5. Chương trình đúng với các test nhỏ, nhưng nộp lên cvpoi thường bị RE ở các test có n lớn. Nguyên nhân là gì?",
+ skip:true,
+ o:["Mảng a nhỏ hơn giới hạn n của đề","Biến days bị tràn long long khi n lớn","Cận lo = 0 làm phép chia cho 0","Vòng tìm kiếm lặp quá nhiều lần"], a:0,
+ e:"Ghi ra ngoài mảng là hành vi không xác định: có khi dừng đột ngột (RE), có khi đè lên biến khác và in sai. Mảng toàn cục khai báo theo giới hạn lớn nhất của đề, cộng thêm vài phần tử. lo = 0 là giá trị giả, không bao giờ bị đem kiểm tra. Mảng a chỉ có 100 005 phần tử mà n tới 2·10^5; khai báo a[200005]. days tối đa 2·10^14, vừa long long; vòng tìm kiếm chỉ khoảng 30 lần."},
+
+{t:"re", code:String.raw`using ll = long long;
+ll n, B, a[200005], c[200005];
+
+bool isEnough(ll x)
+{
+    ll need[1000005];
+    ll rest = B;
+    for (int i = 1; i <= n; i++)
+    {
+        need[i] = max(0LL, x - a[i]);
+        if (need[i] > rest / c[i])
+            return false;
+        rest = rest - need[i] * c[i];
+    }
+    return true;
+}`, sau:M_NC,
+ q:"Bài Nâng cấp máy. Hàm bên cạnh được ghép vào khuôn dạng lớn nhất khả thi (lo = 1, hi = 2·10^18, in lo). Chạy thử trên máy ở nhà (Dev-C++, Code::Blocks với thiết lập mặc định), chương trình thường dừng đột ngột ngay lần gọi hàm đầu tiên, kể cả với input nhỏ. Nguyên nhân là gì?",
+ skip:true,
+ o:["Hai mảng toàn cục a, c khai báo quá lớn","Mảng 8 MB trong hàm làm tràn ngăn xếp","Hàm isEnough được gọi quá nhiều lần","long long không chứa nổi một mảng 10^6 phần tử"], a:1,
+ e:"10^6 số long long là 8 MB. Biến khai báo trong hàm nằm trên ngăn xếp, thường chỉ 1 đến 8 MB; mảng toàn cục nằm ở vùng nhớ riêng, chứa được hàng trăm MB. Máy chấm có ngăn xếp lớn (Themis 63 MB) thì vẫn chạy, nên lỗi lúc có lúc không. Ở đây cũng không cần mảng: need chỉ dùng trong một lần lặp. Hai mảng a, c là toàn cục nên không chiếm ngăn xếp; hàm chỉ được gọi khoảng 60 lần."}
+];
+/*END*/
+
+/* SỬA Ở ĐÂY (3): cấu hình đề.
+   DE.id  : khoá riêng của đề (lưu kết quả trong trình duyệt + tên tệp CSV); đề mới PHẢI đổi, kẻo trộn kết quả hai đề.
+   DE.chu : chủ đề, dùng trong lời nhận xét ở màn kết quả; DE.goiY: các bẫy nhắc lại khi điểm khá (bỏ trống được).
+   PART   : các loại câu, theo đúng thứ tự xuất hiện; khoá trùng trường t của từng câu trong Q.
+            tieu = tiêu đề đầu màn (câu nào có q giống hệt tieu thì không hiện dải "Câu hỏi"), mo = dòng phụ ở bìa,
+            noCode: true = loại câu không có đoạn mã (vd lý thuyết: lt: {tieu: "Câu hỏi lý thuyết", mo: "…", noCode: true}). */
+const DE = {id: "tknp_lop89", chu: "tìm kiếm nhị phân kết quả", goiY: "cách chọn cận, tràn số và biến in ra"};
+const PART = {
+  lt:  {tieu: "Câu hỏi lý thuyết", mo: "đơn điệu, khuôn, cận, số lần lặp", noCode: true},
+  out: {tieu: "Chương trình in ra gì?", mo: "chạy tay đoạn mã có lỗi"},
+  wa:  {tieu: "Vì sao bị WA?", mo: "chạy được nhưng sai kết quả"},
+  re:  {tieu: "Vì sao chạy mãi, quá giờ hoặc RE?", mo: "chương trình không dừng hoặc dừng đột ngột"}
+};
+Object.keys(PART).forEach((t, i) => { PART[t].so = i + 1; });
+const LET = ["A","B","C","D"];
+const LS = DE.id + "_quiz_results_v1", LSNAME = DE.id + "_quiz_name_v1";
+const $ = id => document.getElementById(id);
+
+/* ---------- lưu trữ ---------- */
+let memStore = [];   // dự phòng khi trình duyệt chặn localStorage (chỉ sống đến khi đóng trang)
+function loadAll(){ try { return JSON.parse(localStorage.getItem(LS) || "[]"); } catch(e){ return memStore; } }
+function saveAll(arr){ memStore = arr; try { localStorage.setItem(LS, JSON.stringify(arr)); return true; } catch(e){ return false; } }
+function getName(){ try { return localStorage.getItem(LSNAME) || ""; } catch(e){ return ""; } }
+function setName(s){ try { localStorage.setItem(LSNAME, s); } catch(e){} }
+
+/* ---------- trộn ---------- */
+function shuffle(a){
+  a = a.slice();
+  for (let i = a.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+let student = "", att = null;
+
+/* Trộn thứ tự câu TRONG từng loại (giữ thứ tự loại theo PART) và trộn thứ tự đáp án từng câu. */
+function newAttempt(){
+  const g = {};
+  Object.keys(PART).forEach(t => { g[t] = []; });
+  Q.forEach((q, id) => g[q.t].push(id));
+  const ids = [].concat(...Object.keys(PART).map(t => shuffle(g[t])));
+  att = {
+    t0: Date.now(), cur: 0, submitted: false, saved: null,
+    items: ids.map(id => ({id: id, order: shuffle([0,1,2,3]), chosen: null}))
+  };
+}
+
+function showScreen(name){
+  ["start","quiz","result"].forEach(s => $(s).classList.toggle("hidden", s !== name));
+  if (name !== "quiz" && document.fullscreenElement) { try { document.exitFullscreen(); } catch(e){} }
+}
+
+function isRight(it){ return it.chosen !== null && it.order[it.chosen] === Q[it.id].a; }
+function counts(){
+  let d = 0, r = 0;
+  att.items.forEach(it => { if (it.chosen !== null) d++; if (isRight(it)) r++; });
+  return {d: d, r: r};
+}
+
+/* ---------- vẽ màn làm bài ---------- */
+function renderNav(){
+  const nav = $("nav");
+  nav.innerHTML = "";
+  let prevT = null;
+  att.items.forEach((it, i) => {
+    const b = document.createElement("button");
+    b.className = "socau";
+    if (prevT !== null && Q[it.id].t !== prevT) b.classList.add("gap");
+    prevT = Q[it.id].t;
+    if (i === att.cur) b.classList.add("cur");
+    if (it.chosen !== null) b.classList.add(isRight(it) ? "ok" : "no");
+    b.textContent = i + 1;
+    b.title = "Câu " + (i + 1) + " · " + PART[Q[it.id].t].tieu;
+    b.addEventListener("click", () => { att.cur = i; renderQuestion(); });
+    nav.appendChild(b);
+  });
+  const cur = nav.children[att.cur];
+  if (cur && cur.scrollIntoView) cur.scrollIntoView({block: "nearest", inline: "nearest"});
+}
+
+function el(tag, cls, text){
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text !== undefined) e.textContent = text;
+  return e;
+}
+
+function renderQuestion(){
+  const it = att.items[att.cur], q = Q[it.id], P = PART[q.t];
+  const reveal = att.submitted || it.chosen !== null;
+  const correctPos = it.order.indexOf(q.a);
+
+  $("nhan").textContent = "Phần " + P.so + " · Câu " + (att.cur + 1) + " / " + Q.length;
+  $("tieude").textContent = P.tieu;
+
+  const stage = $("stage");
+  stage.innerHTML = "";
+  const than = el("div", "than");
+
+  // mã + câu hỏi (dải cam bên phải khi đề có thêm thông tin); câu không mã (loại noCode) chỉ có dải câu hỏi, chiếm cả hàng
+  const coMa = !!(q.code && q.code.trim());
+  const hang = el("div", "hang" + (coMa ? "" : " khongma"));
+  if (coMa) hang.appendChild(el("pre", "ma", q.code));
+  if (q.q !== P.tieu || !coMa){
+    const hoi = el("div", "chot hoi");
+    hoi.appendChild(el("div", "nhom", "Câu hỏi"));
+    // Dữ liệu vào nằm lẫn trong lời câu hỏi: tách ra thành khối Input riêng, phông mã
+    const vao = (q.inp || "").trim();
+    const k = vao ? q.q.indexOf("\n" + vao + "\n") : -1;
+    if (k >= 0){
+      hoi.appendChild(el("div", "", (q.q.slice(0, k).replace(/Với input\s*$/, "") + " Với dữ liệu vào:").trim()));
+      const khoi = el("div", "vao");
+      khoi.appendChild(el("span", "nhom", "Input"));
+      khoi.appendChild(el("pre", "", vao));
+      hoi.appendChild(khoi);
+      const sau = q.q.slice(k + vao.length + 2).trim();
+      hoi.appendChild(el("div", "", sau.charAt(0).toUpperCase() + sau.slice(1)));
+    } else hoi.appendChild(el("div", "", q.q));
+    hang.appendChild(hoi);
+  }
+  than.appendChild(hang);
+
+  // bốn đáp án
+  const opts = el("div", "opts");
+  it.order.forEach((oi, pos) => {
+    const b = el("button", "opt");
+    b.appendChild(el("span", "k", LET[pos]));
+    const txt = q.o[oi];
+    const t = el("span", "t" + (q.t === "out" && /^[\d: ]+$/.test(txt) ? " ra" : ""), txt);
+    b.appendChild(t);
+    if (reveal){
+      b.disabled = true;
+      if (pos === correctPos){ b.classList.add("right"); b.appendChild(el("span", "dau-kq", "✓")); }
+      else if (pos === it.chosen){ b.classList.add("wrong"); b.appendChild(el("span", "dau-kq", "✗")); }
+      else b.classList.add("mo");
+    }
+    b.addEventListener("click", () => choose(pos));
+    opts.appendChild(b);
+  });
+  than.appendChild(opts);
+
+  // kết luận + lời giải
+  if (reveal){
+    const giai = el("div", "giai");
+    let ket;
+    if (it.chosen === null) ket = el("div", "ket bo", "Bỏ trống · đáp án " + LET[correctPos]);
+    else if (it.chosen === correctPos) ket = el("div", "ket", "✓ Chính xác");
+    else ket = el("div", "ket sai", "✗ Chưa đúng · đáp án " + LET[correctPos]);
+    giai.appendChild(ket);
+    const chot = el("div", "chot");
+    chot.appendChild(el("div", "nhom", "Lời giải"));
+    chot.appendChild(el("div", "", q.e));
+    giai.appendChild(chot);
+    than.appendChild(giai);
+  }
+
+  stage.appendChild(than);
+  $("prev").disabled = att.cur === 0;
+  $("next").disabled = att.cur === att.items.length - 1;
+  renderNav();
+  updateStat();
+  vuaKhung();          // đo sau cùng, khi đầu trang và thanh dưới đã ổn định
+  stage.scrollTop = 0;
+}
+
+/* Chọn cỡ chữ to nhất (14–64px) để toàn bộ câu hỏi vừa khung nội dung: không tràn dọc, khối mã không phải cuộn ngang.
+   Tìm nhị phân trên cỡ chữ của .than; mọi kích thước bên trong tính theo em nên co giãn cùng nhau. */
+function vuaKhung(){
+  const stage = $("stage"), than = stage.querySelector(".than");
+  if (!than || $("quiz").classList.contains("hidden")) return;
+  const vua = () => {
+    if (stage.scrollHeight > stage.clientHeight + 1) return false;
+    for (const p of than.querySelectorAll("pre.ma")) if (p.scrollWidth > p.clientWidth + 1) return false;
+    return true;
+  };
+  // Tắt thanh cuộn trong lúc đo: thanh cuộn hiện ra làm hẹp khung, chữ xuống dòng thêm, phép đo sai lệch.
+  stage.style.overflow = "hidden";
+  // câu không mã (lý thuyết) ít chữ: trần 40px, kẻo chữ phình to quá cỡ các câu có mã
+  let lo = 14, hi = than.querySelector("pre.ma") ? 64 : 40;
+  than.style.fontSize = hi + "px";
+  if (!vua()){
+    while (hi - lo > 0.5){
+      const mid = (lo + hi) / 2;
+      than.style.fontSize = mid + "px";
+      if (vua()) lo = mid; else hi = mid;
+    }
+    than.style.fontSize = lo + "px";
+  }
+  stage.style.overflow = "";
+  // Vừa khít đúng từng px thì bật thanh cuộn lại có thể làm khung hẹp đi, chữ xuống dòng thêm, lại tràn: lùi dần 0.5px
+  // (TKNP 11/12/2026, câu 18.7px tràn 26px ở 1366 × 768)
+  let f = parseFloat(than.style.fontSize) || 20;
+  while (f > 14 && stage.scrollHeight > stage.clientHeight + 1){
+    f = Math.max(14, f - 0.5);
+    than.style.fontSize = f + "px";
+  }
+}
+let henVua = 0;
+window.addEventListener("resize", () => { clearTimeout(henVua); henVua = setTimeout(vuaKhung, 80); });
+
+function updateStat(){
+  const c = counts();
+  $("done").textContent = c.d; $("right").textContent = c.r;
+  $("pg").style.width = (c.d / Q.length * 100) + "%";
+  $("submitTxt").textContent = att.submitted ? "Xem điểm" : "Nộp bài";
+}
+
+function choose(pos){
+  if (att.submitted) return;
+  const it = att.items[att.cur];
+  if (it.chosen !== null) return;
+  it.chosen = pos;
+  renderQuestion();
+}
+
+/* ---------- nộp bài và lưu ---------- */
+function submit(){
+  if (!att.submitted){
+    const c = counts();
+    if (c.d < Q.length && !confirm("Bạn còn " + (Q.length - c.d) + " câu chưa trả lời (tính là sai). Vẫn nộp bài?")) return;
+    att.submitted = true;
+    const wrong = [];
+    att.items.forEach(it => { if (!isRight(it)) wrong.push(it.id + 1); });
+    const rec = {
+      name: student, at: new Date().toISOString(),
+      score: c.r, total: Q.length,
+      sec: Math.round((Date.now() - att.t0) / 1000),
+      wrong: wrong.sort((a, b) => a - b)
+    };
+    const all = loadAll(); all.push(rec);
+    att.saved = saveAll(all);
+    att.rec = rec;
+  }
+  showResult();
+}
+
+function fmtTime(sec){ return Math.floor(sec / 60) + " phút " + (sec % 60) + " giây"; }
+
+function showResult(){
+  const r = att.rec;
+  $("rWho").textContent = "Kết quả · " + r.name;
+  $("rScore").textContent = r.score + " / " + r.total + " câu đúng";
+  const p = r.score / r.total;
+  $("rMsg").textContent = p >= 0.9 ? "Rất tốt, bạn nắm chắc " + DE.chu + "." :
+    p >= 0.7 ? "Khá tốt. Xem lại các câu sai" + (DE.goiY ? ", đặc biệt " + DE.goiY : "") + "." :
+    "Hãy xem lại lý thuyết và lời giải từng câu sai rồi làm lại.";
+  $("rTime").textContent = "Thời gian làm bài: " + fmtTime(r.sec) + ".";
+  $("rWrong").textContent = r.wrong.length
+    ? "Các câu sai hoặc bỏ trống (số thứ tự gốc trong đề): " + r.wrong.join(", ") + "."
+    : "Không sai câu nào.";
+  $("rSave").textContent = att.saved
+    ? "Đã lưu kết quả trên trình duyệt của máy này. Cần nộp cho giáo viên thì bấm Tải kết quả (.csv)."
+    : "Không lưu được vào trình duyệt (có thể đang ở chế độ ẩn danh). Hãy bấm Tải kết quả (.csv) để giữ lại.";
+  // điểm từng phần
+  const box = $("rParts");
+  box.innerHTML = "";
+  Object.keys(PART).forEach(t => {
+    const its = att.items.filter(it => Q[it.id].t === t);
+    const ok = its.filter(isRight).length;
+    const d = el("div", ok === its.length ? "dang" : "");
+    d.appendChild(el("b", "", String(PART[t].so)));
+    const s = el("span", "", PART[t].tieu);
+    s.appendChild(el("small", "", "Đúng " + ok + " / " + its.length + " câu"));
+    d.appendChild(s);
+    box.appendChild(d);
+  });
+  showScreen("result");
+}
+
+/* ---------- CSV và lịch sử ---------- */
+function csvCell(s){ s = String(s); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }
+function toCsv(rows){
+  const head = ["Họ và tên", "Thời điểm nộp", "Số câu đúng", "Tổng số câu", "Thời gian (giây)", "Các câu sai (số gốc)"];
+  const lines = [head].concat(rows.map(r => [r.name, new Date(r.at).toLocaleString("vi-VN"), r.score, r.total, r.sec, r.wrong.join(" ")]));
+  return "﻿" + lines.map(l => l.map(csvCell).join(",")).join("\r\n");
+}
+function download(name, text){
+  const blob = new Blob([text], {type: "text/csv;charset=utf-8"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+function stamp(){ const d = new Date(); const z = n => String(n).padStart(2, "0"); return d.getFullYear() + z(d.getMonth()+1) + z(d.getDate()) + "_" + z(d.getHours()) + z(d.getMinutes()); }
+
+function renderHist(){
+  const all = loadAll().slice().reverse();
+  $("hNote").textContent = all.length
+    ? "Dữ liệu chỉ nằm trong trình duyệt này; xoá dữ liệu duyệt web sẽ mất. Dùng Tải .csv để giữ bản sao."
+    : "Chưa có kết quả nào được lưu.";
+  const body = $("hBody");
+  body.innerHTML = "";
+  if (!all.length) return;
+  const w = el("div", "tw");
+  const t = document.createElement("table");
+  t.innerHTML = "<tr><th>#</th><th>Họ và tên</th><th>Thời điểm</th><th>Điểm</th><th>Thời gian</th><th>Câu sai</th></tr>";
+  all.forEach((r, i) => {
+    const tr = document.createElement("tr");
+    [all.length - i, r.name, new Date(r.at).toLocaleString("vi-VN"), r.score + "/" + r.total, fmtTime(r.sec), r.wrong.join(", ")]
+      .forEach(v => tr.appendChild(el("td", "", String(v))));
+    t.appendChild(tr);
+  });
+  w.appendChild(t); body.appendChild(w);
+}
+function openHist(){ renderHist(); $("dlgHist").showModal(); }
+
+/* ---------- luồng chính ---------- */
+function begin(){
+  newAttempt();
+  $("tg").textContent = student;
+  showScreen("quiz");
+  renderQuestion();
+}
+
+$("go").addEventListener("click", () => {
+  const s = $("nm").value.replace(/\s+/g, " ").trim();
+  if (s.length < 2){ $("nmErr").textContent = "Hãy nhập họ và tên đầy đủ."; $("nm").focus(); return; }
+  $("nmErr").textContent = "";
+  student = s; setName(s);
+  begin();
+});
+$("nm").addEventListener("keydown", e => { if (e.key === "Enter") $("go").click(); });
+
+$("reset").addEventListener("click", () => {
+  if (att && !att.submitted && counts().d > 0 && !confirm("Bỏ bài đang làm (chưa nộp, sẽ không được lưu) và làm lại với thứ tự mới?")) return;
+  begin();
+});
+$("rAgain").addEventListener("click", begin);
+$("rReview").addEventListener("click", () => { att.cur = 0; showScreen("quiz"); renderQuestion(); });
+$("rChange").addEventListener("click", () => { $("nm").value = ""; showScreen("start"); $("nm").focus(); });
+$("submit").addEventListener("click", submit);
+$("prev").addEventListener("click", () => { if (att.cur > 0){ att.cur--; renderQuestion(); } });
+$("next").addEventListener("click", () => { if (att.cur < att.items.length - 1){ att.cur++; renderQuestion(); } });
+
+$("fs").addEventListener("click", () => {
+  try {
+    if (document.fullscreenElement) document.exitFullscreen();
+    else document.documentElement.requestFullscreen();
+  } catch(e){}
+});
+document.addEventListener("fullscreenchange", () => {
+  const t = document.fullscreenElement ? "Thoát toàn màn hình" : "Toàn màn hình";
+  $("fs").title = t; $("fs").setAttribute("aria-label", t);
+  setTimeout(vuaKhung, 120);
+});
+
+/* lý thuyết và lịch sử */
+const dlg = $("dlg");
+["theory", "theory0"].forEach(x => $(x).addEventListener("click", () => dlg.showModal()));
+$("closeDlg").addEventListener("click", () => dlg.close());
+dlg.addEventListener("click", e => { if (e.target === dlg) dlg.close(); });
+$("dlgHist").addEventListener("click", e => { if (e.target === $("dlgHist")) $("dlgHist").close(); });
+$("hClose").addEventListener("click", () => $("dlgHist").close());
+$("hist0").addEventListener("click", openHist);
+$("rHist").addEventListener("click", openHist);
+$("hCsv").addEventListener("click", () => { const a = loadAll(); if (a.length) download("ket_qua_" + DE.id + "_" + stamp() + ".csv", toCsv(a)); });
+$("hClear").addEventListener("click", () => {
+  if (loadAll().length && confirm("Xoá toàn bộ kết quả đã lưu trên máy này? Không khôi phục được.")){ saveAll([]); renderHist(); }
+});
+$("rCsv").addEventListener("click", () => { if (att && att.rec) download("ket_qua_" + stamp() + ".csv", toCsv([att.rec])); });
+
+/* bàn phím */
+document.addEventListener("keydown", e => {
+  if ($("quiz").classList.contains("hidden")) return;
+  if (document.querySelector("dialog[open]")) return;
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key === "ArrowRight") $("next").click();
+  else if (e.key === "ArrowLeft") $("prev").click();
+  else {
+    const p = LET.indexOf(e.key.toUpperCase());
+    if (p >= 0) choose(p);
+  }
+});
+
+/* bìa: số câu và danh sách các phần dựng từ Q, PART (không gõ tay) */
+document.querySelectorAll(".tongCau").forEach(x => { x.textContent = Q.length; });
+Object.keys(PART).forEach(t => {
+  const d = el("div", "dang");
+  d.appendChild(el("b", "", String(PART[t].so)));
+  const s = el("span", "", PART[t].tieu);
+  s.appendChild(el("small", "", Q.filter(q => q.t === t).length + " câu" + (PART[t].mo ? " · " + PART[t].mo : "")));
+  d.appendChild(s);
+  $("biaPhan").appendChild(d);
+});
+
+$("nm").value = getName();
+</script>
+</body>
+</html>

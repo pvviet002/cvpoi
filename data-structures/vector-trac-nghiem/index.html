@@ -432,7 +432,7 @@ const Q = [
 }`,
  q:"Đề: đọc n rồi n số nguyên dương, in số nhỏ nhất.\nVới input\n3\n5 2 8\nchương trình in 0 thay vì 2. Vì sao Wrong Answer?",
  inp:"3\n5 2 8\n", got:"0",
- o:["Vòng for tìm số nhỏ nhất phải bắt đầu từ i = 1","vector<int> a(n) đã có sẵn n số 0; push_back thêm phía sau nên các số 0 vẫn nằm trong dãy","cin >> x đọc nhầm kiểu dữ liệu","Phải sắp xếp a trước khi tìm số nhỏ nhất"], a:1,
+ o:["Vòng for tìm số nhỏ nhất phải bắt đầu từ i = 1","a(n) đã có sẵn n số 0, push_back thêm phía sau","cin >> x đọc nhầm kiểu dữ liệu của phần tử","Phải sắp xếp a trước khi tìm số nhỏ nhất"], a:1,
  e:"Khai báo a(n) tạo ngay n phần tử bằng 0. push_back nối thêm n số mới ở sau, dãy có 2n phần tử và n số 0 đứng đầu. Sửa: giữ a(n) và đọc cin >> a[i], hoặc khai báo vector<int> a; rỗng rồi push_back."},
 
 {t:"wa", code:String.raw`int main()
@@ -449,7 +449,7 @@ const Q = [
 }`,
  q:"Đề: 1 ≤ n ≤ 10^5, 1 ≤ a_i ≤ 10^9, in tổng các phần tử.\nVới input\n3\n1000000000 1000000000 1000000000\nchương trình in -1294967296 thay vì 3000000000. Vì sao WA?",
  inp:"3\n1000000000 1000000000 1000000000\n", got:"-1294967296",
- o:["vector<int> không chứa được số lớn hơn 10^9","Phải đọc bằng push_back thay cho cin >> a[i]","Tổng vượt giới hạn của int (khoảng 2.1·10^9) nên tràn số; biến sum cần là long long","Phải sắp xếp a trước khi cộng"], a:2,
+ o:["vector<int> không chứa được số lớn hơn 10^9","Phải đọc bằng push_back thay cho cin >> a[i]","Tổng vượt giới hạn int nên biến sum bị tràn","Phải sắp xếp a trước khi cộng các phần tử"], a:2,
  e:"Mỗi phần tử vừa trong int nhưng tổng thì không. Biến cộng dồn phải khai báo long long. Nhớ kiểm tra ràng buộc: n·max(a_i) có vượt 2^31 − 1 không."},
 
 {t:"wa", code:String.raw`int main()
@@ -464,7 +464,7 @@ const Q = [
 }`,
  q:"Với a có 3 phần tử và k = 5, kết quả đúng phải là NO nhưng chương trình in YES. Vì sao?",
  inp:"", got:"YES",
- o:["a.size() trả về số âm nên điều kiện bị sai","a.size() là số không âm: 3 − 5 không ra −2 mà quay vòng thành số rất lớn, luôn ≥ 0, nên điều kiện luôn đúng","Phải dùng a.length() thay cho a.size()","Câu lệnh if viết thiếu dấu ngoặc nhọn"], a:1,
+ o:["a.size() trả về số âm nên điều kiện bị sai","a.size() không âm nên a.size() − k không âm","Phải dùng a.length() thay cho a.size()","Câu lệnh if viết thiếu cặp dấu ngoặc nhọn"], a:1,
  e:"a.size() là số không âm (kiểu không dấu), nên a.size() − k cũng không bao giờ âm. Sửa: (int)a.size() >= k, hoặc so sánh thẳng a.size() >= k."},
 
 {t:"wa", code:String.raw`int main()
@@ -478,7 +478,7 @@ const Q = [
 }`,
  q:"Cần chèn 7 ngay sau phần tử thứ 2 (đếm từ 1). Kết quả đúng phải là 5 8 7 2 nhưng chương trình in 5 7 8 2. Vì sao?",
  inp:"", got:"5 7 8 2",
- o:["Lệch chỉ số: phần tử thứ p là v[p − 1], chèn ngay sau nó là chèn vào chỉ số p, phải viết v.insert(v.begin() + p, x)","insert chèn vào SAU vị trí chỉ định nên phải trừ thêm 1 nữa","insert không dùng được với biến p","Phải push_back(x) rồi sắp xếp lại"], a:0,
+ o:["Lệch chỉ số: chèn sau phần tử thứ p là chỉ số p","insert chèn vào SAU vị trí chỉ định nên phải trừ 1","insert không dùng được với biến p làm vị trí","Phải push_back(x) rồi sắp xếp lại dãy"], a:0,
  e:"v.insert(v.begin() + i, x) đặt x vào chỉ số i, các phần tử từ i lùi về sau. Phần tử thứ 2 (số 8) nằm ở chỉ số 1, chèn ngay sau nó là chỉ số 2 = p. Viết p − 1 thì x chen vào TRƯỚC số 8."},
 
 {t:"wa", code:String.raw`int main()
@@ -493,7 +493,7 @@ const Q = [
 }`,
  q:"Kết quả đúng phải chỉ còn 1, nhưng chương trình in ra 4 1. Vì sao?",
  inp:"", got:"4 1",
- o:["erase chỉ xoá được phần tử cuối vector","Vì a.size() thay đổi nên vòng for không chạy","Phải dùng pop_back mới xoá được","Sau khi xoá a[i], các phần tử sau dồn lên chỗ i nhưng i vẫn tăng nên bỏ sót phần tử vừa dồn lên"], a:3,
+ o:["erase chỉ xoá được phần tử cuối của vector","a.size() thay đổi nên vòng for dừng trước khi xét hết","Phải dùng pop_back mới xoá được phần tử","Xoá xong vẫn tăng i nên bỏ sót phần tử dồn lên"], a:3,
  e:"Xoá a[0] = 2 thì 4 dồn lên chỉ số 0, nhưng i tăng lên 1 và 4 không được xét. Cách chắc chắn: chép các số cần giữ sang một vector mới rồi gán lại (a = b)."},
 
 // ---------- Dạng 3: vì sao RE ----------
@@ -508,7 +508,7 @@ const Q = [
 }`,
  q:"Với input\n3\n1 2 3\nchương trình bị Runtime Error. Nguyên nhân là gì?",
  inp:"3\n1 2 3\n", crash:true,
- o:["Thiếu #include <vector>","Vector rỗng chưa có ô nào; a[i] không tự thêm phần tử nên ghi vào vùng nhớ không thuộc vector. Cần vector<int> a(n) hoặc push_back","cin không đọc được vào phần tử của vector","n quá lớn nên hết bộ nhớ"], a:1,
+ o:["Thiếu dòng #include <vector> ở đầu chương trình","Vector rỗng, a[i] không tự thêm phần tử mới","cin không đọc được vào phần tử của vector","n quá lớn nên chương trình hết bộ nhớ"], a:1,
  e:"a[i] chỉ đọc, ghi phần tử ĐÃ CÓ, không thêm phần tử. vector<int> a; là vector rỗng, chưa có a[0]. Khai báo a(n) rồi cin >> a[i], hoặc đọc vào biến x rồi push_back(x)."},
 
 {t:"re", code:String.raw`int main()
@@ -535,7 +535,7 @@ const Q = [
 }`,
  q:"Mô phỏng hàng đợi: add x thêm x vào cuối hàng, serve in và xoá người đầu hàng. Với input\n3\nadd 4\nserve\nserve\nchương trình bị Runtime Error. Nguyên nhân?",
  inp:"3\nadd 4\nserve\nserve\n", crash:true,
- o:["Lệnh add phải dùng insert thay cho push_back","Đọc string op bằng cin quá chậm","Lần serve thứ hai hàng đã rỗng: front() và erase(v.begin()) trên vector rỗng làm chương trình dừng đột ngột. Cần kiểm tra v.empty() trước","erase không xoá được phần tử đầu"], a:2,
+ o:["Lệnh add phải dùng insert(v.end(), x) thay cho push_back","Đọc string op bằng cin quá chậm nên bị lỗi","Lần serve thứ hai lấy phần tử của vector rỗng","erase không xoá được phần tử đứng đầu vector"], a:2,
  e:"Sau lần serve đầu, v rỗng. Lấy front() hay xoá phần tử khi v rỗng là lỗi. Trước khi lấy, xoá phải kiểm tra if (!v.empty())."},
 
 {t:"re", code:String.raw`int main()
@@ -559,7 +559,7 @@ const Q = [
 }`,
  q:"Mô phỏng ngăn xếp bằng vector. Với input\n2\ntop\npush 3\nchương trình bị Runtime Error. Nguyên nhân?",
  inp:"2\ntop\npush 3\n", crash:true,
- o:["st.back() khi vector rỗng đọc phần tử không tồn tại nên chương trình dừng đột ngột. Cần kiểm tra !st.empty() trước","Lệnh st.push_back(x) viết sai cú pháp","Đọc string op bằng cin quá chậm","Phải dùng st.front() thay cho st.back()"], a:0,
+ o:["st.back() đọc phần tử khi vector đang rỗng","Lệnh st.push_back(x) viết sai cú pháp","Đọc string op bằng cin quá chậm nên chương trình lỗi","Phải dùng st.front() thay cho st.back()"], a:0,
  e:"Lệnh đầu tiên là top khi st còn rỗng. back(), front(), pop_back() trên vector rỗng đều lỗi. Luôn kiểm tra if (!st.empty()) trước khi lấy hoặc xoá phần tử."},
 
 {t:"re", code:String.raw`int main()
@@ -578,7 +578,7 @@ const Q = [
 }`,
  q:"Với input\n0\n(dãy rỗng) chương trình bị Runtime Error. Nguyên nhân?",
  inp:"0\n", crash:true,
- o:["n = 0 nên cin không đọc được","Không được push_back trong vòng for","Thiếu lệnh v.clear() trước khi đọc","v.size() là số không âm: khi v rỗng, v.size() − 1 không bằng −1 mà là số rất lớn, vòng lặp vẫn chạy và đọc v[i] không tồn tại"], a:3,
+ o:["n = 0 nên cin không đọc được dãy số","Không được gọi push_back bên trong vòng for","Thiếu lệnh v.clear() trước khi đọc dữ liệu","v rỗng thì v.size() − 1 là một số rất lớn"], a:3,
  e:"Với v rỗng, điều kiện i <= v.size() − 1 luôn đúng nên vòng lặp đọc v[0], v[1], … không có thật. Viết i < (int)v.size(): v rỗng thì vòng lặp không chạy lần nào."},
 
 {t:"re", code:String.raw`int main()
@@ -592,7 +592,7 @@ const Q = [
 }`,
  q:"Cần xoá phần tử thứ 3 (số 2) của dãy 5 8 2. Chương trình bị Runtime Error. Nguyên nhân?",
  inp:"", crash:true,
- o:["erase chỉ xoá được phần tử đầu","Lệch chỉ số: phần tử thứ p ở chỉ số p − 1; v.begin() + 3 chỉ ra sau phần tử cuối, xoá ở đó là xoá phần tử không tồn tại. Cần v.erase(v.begin() + p - 1)","Không được xoá khi vector chỉ có 3 phần tử","Phải gọi v.pop_back() trước khi erase"], a:1,
+ o:["erase chỉ xoá được phần tử đứng đầu vector","Lệch chỉ số: phần tử thứ p nằm ở chỉ số p − 1","Không được xoá khi vector chỉ có 3 phần tử","Phải gọi v.pop_back() trước rồi mới gọi được erase"], a:1,
  e:"Chỉ số của v chỉ từ 0 đến 2. Phần tử thứ p đếm từ 1 nằm ở chỉ số p − 1. v.begin() + 3 là vị trí ngay sau phần tử cuối, không có phần tử nào để xoá."}
 ];
 /*END*/

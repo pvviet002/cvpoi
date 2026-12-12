@@ -24,7 +24,10 @@ window.CVSITEMAP = {
       ]},
       { n:1, title:'Giới thiệu', pages:[ { slug:'introduction', title:'Giới thiệu' } ] },
       { n:2, title:'Độ phức tạp thời gian', pages:[ { slug:'time-complexity', title:'Độ phức tạp thời gian' } ] },
-      { n:3, title:'Sắp xếp', pages:[ { slug:'binary-search', title:'Tìm kiếm nhị phân' } ] },
+      { n:3, title:'Sắp xếp', pages:[
+        { slug:'binary-search', title:'Tìm kiếm nhị phân' },
+        { slug:'tknp-trac-nghiem', title:'Tìm kiếm nhị phân kết quả: 30 câu trắc nghiệm', href:'/binary-search/tknp-trac-nghiem/' }
+      ]},
       { n:4, title:'Cấu trúc dữ liệu', pages:[
         { slug:'data-structures', title:'Cấu trúc dữ liệu (STL)' },
         { slug:'vector-trac-nghiem', title:'Vector: 20 câu trắc nghiệm', href:'/data-structures/vector-trac-nghiem/' },
