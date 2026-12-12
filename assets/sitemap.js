@@ -46,6 +46,7 @@ window.CVSITEMAP = {
       { n:8, title:'Phân tích chi phí bình quân', pages:[ { slug:'monotonic-stack', title:'Ngăn xếp tăng/giảm dần' } ] },
       { n:9, title:'Truy vấn phạm vi', pages:[
         { slug:'prefix-sum', title:'Tổng tiền tố' },
+        { slug:'tien-to-trac-nghiem', title:'Tổng tiền tố: 30 câu trắc nghiệm', href:'/prefix-sum/tien-to-trac-nghiem/' },
         { slug:'sqrt-decomposition', title:'Chia căn' },
         { slug:'segment-tree', title:'Segment tree' }
       ]},
